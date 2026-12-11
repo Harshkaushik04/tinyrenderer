@@ -1,5 +1,5 @@
 #include<bits/stdc++.h>
-#include "triangleHelpers.h"
+#include "../triangleHelpers.h"
 using namespace std;
 
 struct Point{
@@ -19,7 +19,7 @@ const int HEIGHT=1024;
 constexpr TGAColor red = {  0,   0, 255, 255};
 
 int main(){
-    ifstream file("/home/harsh/cube/tinyrenderer/obj/african_head/african_head_eye_inner.obj");
+    ifstream file("/home/harsh/cube/tinyrenderer/obj/african_head/african_head.obj");
     string line;
     string xS,yS,zS;
     float x,y,z;
@@ -89,6 +89,6 @@ int main(){
     for(TriangleVertexIndexes indexTriplet:triangleVertexIndexes){
         triangleFunctions.make_triangle(point{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y},point{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y},point{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y},red,red,red,framebuffer);
     }
-    framebuffer.write_tga_file("new.tga");
+    framebuffer.write_tga_file("../wireframe_rendering_output/head.tga");
     return 0;
 }
