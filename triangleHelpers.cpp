@@ -48,7 +48,13 @@ void TriangleFunctions::make_line(point p1,point p2,TGAColor color,TGAImage& fra
             y1++;
         }
     }
-    else if(slope>=0){
+    else if(slope==0){
+        while(x1<=alpha2.x){
+            framebuffer.set(round(x1),round(y1),color);
+            x1++;
+        }
+    }
+    else if(slope>0){
         while(x1<=alpha2.x && y1<=alpha2.y){
             framebuffer.set(round(x1),round(y1),color);
             x1++;
