@@ -1,0 +1,2 @@
+to be run from tinerenderer:
+g++ rasterization/multiple_triangles_rasterization.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/improved_diablo
