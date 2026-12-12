@@ -15,5 +15,5 @@ point3d CameraHelper::rotateInY(point3d vertex,float angle){
 }
 
 point3d CameraHelper::centralProjection(point3d vertex,float c){
-    return point3d{vertex.x/(1-vertex.z/c),vecrtex.y/(1-vertex.z/c),vertex.z};
+    return point3d{vertex.x/(1-vertex.z/c),vertex.y/(1-vertex.z/c),vertex.z/(1-vertex.z/c)};
 }

@@ -21,4 +21,5 @@ struct TriangleRasterizationFunctions{
     bool isSignedAreaPositive(Triangle triangle);
     float signedArea(Triangle triangle);
     std::pair<std::vector<point3d>,std::vector<TriangleVertexIndexes>> parseObjFile(std::string filename,float width,float height);
+    std::pair<std::vector<point3d>,std::vector<TriangleVertexIndexes>> parseObjFileWithoutRescalingVertices(std::string filename,float width,float height);
 };

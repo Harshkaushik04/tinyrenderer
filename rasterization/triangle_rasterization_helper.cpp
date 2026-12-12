@@ -137,7 +137,7 @@ void TriangleRasterizationFunctions::z_buffer_grayscale_triangle_rasterization(T
     float z2=p2.z;
     float z3=p3.z;
     float totalSignedArea=signedArea(triangle2d);
-    if(totalSignedArea<epsilon) return;
+    if(abs(totalSignedArea)<epsilon) return;
     for(int x=x_min;x<=x_max;x++){
         for(int y=y_min;y<=y_max;y++){
             Triangle pab{point{(float)x,(float)y},point{p1.x,p1.y},point{p2.x,p2.y}};
@@ -197,6 +197,73 @@ pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterizationFunctio
             zScreen=(z+1)*(255-1)/2;
             vertices.push_back(point3d{xScreen,yScreen,zScreen});
             cout<<xScreen<<","<<yScreen<<","<<zScreen<<endl;
+        }
+        else if(line[0]=='f'){
+            int i=2;
+            v1IndexS="";
+            while(line[i]!='/'){
+                v1IndexS+=line[i];
+                i++;
+            }
+            while(line[i]!=' ') i++;
+            i++;
+            v2IndexS="";
+            while(line[i]!='/'){
+                v2IndexS+=line[i];
+                i++;
+            }
+            while(line[i]!=' ') i++;
+            i++;
+            v3IndexS="";
+            while(line[i]!='/'){
+                v3IndexS+=line[i];
+                i++;
+            }
+            cout<<v1IndexS<<","<<v2IndexS<<","<<v3IndexS<<endl;
+            v1Index=stoi(v1IndexS);
+            v2Index=stoi(v2IndexS);
+            v3Index=stoi(v3IndexS);
+            triangleVertexIndexes.push_back(TriangleVertexIndexes{v1Index,v2Index,v3Index});
+        }
+    }
+    return {vertices,triangleVertexIndexes};
+}
+
+
+pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterizationFunctions::parseObjFileWithoutRescalingVertices(string filename,float width,float height){
+    ifstream file(filename);
+    string line;
+    string xS,yS,zS;
+    float x,y,z;
+    string v1IndexS,v2IndexS,v3IndexS;
+    int v1Index,v2Index,v3Index;
+    vector<point3d> vertices;
+    vector<TriangleVertexIndexes> triangleVertexIndexes;
+    while(getline(file,line)){
+        if(line[0]=='v' && line[1]==' '){
+            int i=2;
+            xS="";
+            while(line[i]!=' '){
+                xS+=line[i];
+                i++;
+            }
+            i++;
+            yS="";
+            while(line[i]!=' '){
+                yS+=line[i];
+                i++;
+            }
+            i++;
+            zS="";
+            while(line[i]!=' '){
+                zS+=line[i];
+                i++;
+            }
+            x=stof(xS);
+            y=stof(yS);
+            z=stof(zS);
+            vertices.push_back(point3d{x,y,z});
+            cout<<x<<","<<y<<","<<z<<endl;
         }
         else if(line[0]=='f'){
             int i=2;
