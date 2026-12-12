@@ -1,0 +1,1 @@
+g++ camera/rotation.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head
