@@ -1,0 +1,4 @@
+to be run from tinerenderer:
+g++ barycentric_co_ordinates/cube_wireframe_with_color_interpolation.cpp barycentric_co_ordinates/color_interpolation_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/color_interpolated_wireframe
+
+g++ barycentric_co_ordinates/color_interpolation.cpp barycentric_co_ordinates/color_interpolation_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/color_interpolated_wireframe
