@@ -263,10 +263,10 @@ mat<N,M> mat<N,M>::elementWiseMultiplication(mat<N,M> otherMatrix){
 
 template<int N,int M>
 float mat<N,M>::determinant(){
-    if(N!=M){
+    if constexpr(N!=M){
         throw std::invalid_argument("determinant of non square matrix not possible");
     }
-    if constexpr (N==1) return this->numbers[0][0];
+    else if constexpr (N==1) return this->numbers[0][0];
     else{
         float finalAns=0;
         for(int i=0;i<M;i++){
@@ -291,14 +291,14 @@ float mat<N,M>::determinant(){
 
 template<int N,int M>
 mat<N,M> mat<N,M>::cofactor(){
-    if(N!=M){
-        throw std::invalid_argument("determinant of non square matrix not possible");
+    if constexpr(N!=M){
+        throw std::invalid_argument("cofactor of non square matrix not possible");
     } 
-    if constexpr(N==1){
+    else if constexpr(N==1){
         mat<1,1> ans;
         ans[0][0]=1;
         return ans;
-    };
+    }
     else{
         mat<N,M> ans;
         for(int i=0;i<N;i++){
@@ -337,8 +337,8 @@ mat<M,N> mat<N,M>::transpose(){
 
 template<int N,int M>
 mat<N,M> mat<N,M>::inverse(){
-    if(N!=M){
-        throw std::invalid_argument("determinant of non square matrix not possible");
+    if constexpr(N!=M){
+        throw std::invalid_argument("inverse of non square matrix not possible");
     }
-    return this->cofactor().transpose()/this->determinant();
+    else return this->cofactor().transpose()/this->determinant();
 }
