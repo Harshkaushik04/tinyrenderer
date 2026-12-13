@@ -4,7 +4,7 @@ using namespace std;
 
 const float epsilon=1e-5f;
 
-float TriangleRasterizationFunctions::l1(float x,float y,Triangle triangle){
+float TriangleRasterization::l1(float x,float y,Triangle triangle){
     point p1=triangle.p1;
     point p2=triangle.p2;
     float slope;
@@ -15,7 +15,7 @@ float TriangleRasterizationFunctions::l1(float x,float y,Triangle triangle){
     return(y-slope*x-c);
 }
 
-float TriangleRasterizationFunctions::l2(float x,float y,Triangle triangle){
+float TriangleRasterization::l2(float x,float y,Triangle triangle){
     point p2=triangle.p2;
     point p3=triangle.p3;
     float slope;
@@ -27,7 +27,7 @@ float TriangleRasterizationFunctions::l2(float x,float y,Triangle triangle){
 }
 
 
-float TriangleRasterizationFunctions::l3(float x,float y,Triangle triangle){
+float TriangleRasterization::l3(float x,float y,Triangle triangle){
     point p1=triangle.p1;
     point p3=triangle.p3;
     float slope;
@@ -38,7 +38,7 @@ float TriangleRasterizationFunctions::l3(float x,float y,Triangle triangle){
     return(y-slope*x-c);
 }
 
-bool TriangleRasterizationFunctions::isSignedAreaPositive(Triangle triangle){
+bool TriangleRasterization::isSignedAreaPositive(Triangle triangle){
     point p1=triangle.p1;
     point p2=triangle.p2;
     point p3=triangle.p3;
@@ -46,7 +46,7 @@ bool TriangleRasterizationFunctions::isSignedAreaPositive(Triangle triangle){
     return (signedArea>0);
 }
 
-void TriangleRasterizationFunctions::triangle_rasterization(Triangle triangle,TGAColor color,TGAImage& framebuffer){
+void TriangleRasterization::triangle_rasterization(Triangle triangle,TGAColor color,TGAImage& framebuffer){
     point p1=triangle.p1;
     point p2=triangle.p2;
     point p3=triangle.p3;
@@ -64,7 +64,7 @@ void TriangleRasterizationFunctions::triangle_rasterization(Triangle triangle,TG
     }
 }
 
-void TriangleRasterizationFunctions::improved_triangle_rasterization(Triangle triangle,TGAColor color,TGAImage& framebuffer){
+void TriangleRasterization::improved_triangle_rasterization(Triangle triangle,TGAColor color,TGAImage& framebuffer){
     point p1=triangle.p1;
     point p2=triangle.p2;
     point p3=triangle.p3;
@@ -82,7 +82,7 @@ void TriangleRasterizationFunctions::improved_triangle_rasterization(Triangle tr
     }
 }
 
-float TriangleRasterizationFunctions::signedArea(Triangle triangle){
+float TriangleRasterization::signedArea(Triangle triangle){
     point p1=triangle.p1;
     point p2=triangle.p2;
     point p3=triangle.p3;
@@ -90,7 +90,7 @@ float TriangleRasterizationFunctions::signedArea(Triangle triangle){
     return signedArea;
 }
 
-void TriangleRasterizationFunctions::z_buffer_triangle_rasterization(Triangle3d triangle,TGAColor color,vector<vector<float>>& z_buffer,TGAImage& framebuffer){
+void TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d triangle,TGAColor color,vector<vector<float>>& z_buffer,TGAImage& framebuffer){
     point3d p1=triangle.p1;
     point3d p2=triangle.p2;
     point3d p3=triangle.p3;
@@ -124,7 +124,7 @@ void TriangleRasterizationFunctions::z_buffer_triangle_rasterization(Triangle3d 
     }
 }
 
-void TriangleRasterizationFunctions::z_buffer_grayscale_triangle_rasterization(Triangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer){
+void TriangleRasterization::z_buffer_grayscale_triangle_rasterization(Triangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer){
     point3d p1=triangle.p1;
     point3d p2=triangle.p2;
     point3d p3=triangle.p3;
@@ -159,7 +159,7 @@ void TriangleRasterizationFunctions::z_buffer_grayscale_triangle_rasterization(T
     }
 }
 
-pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterizationFunctions::parseObjFile(string filename,float width,float height){
+pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterization::parseObjFile(string filename,float width,float height){
     ifstream file(filename);
     string line;
     string xS,yS,zS;
@@ -230,7 +230,7 @@ pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterizationFunctio
 }
 
 
-pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterizationFunctions::parseObjFileWithoutRescalingVertices(string filename,float width,float height){
+pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterization::parseObjFileWithoutRescalingVertices(string filename,float width,float height){
     ifstream file(filename);
     string line;
     string xS,yS,zS;

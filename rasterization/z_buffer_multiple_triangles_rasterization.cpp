@@ -18,8 +18,7 @@ int main(){
     vector<TGAColor> colors={white,green,red,blue,yellow};
     vector<point3d> vertices;
     vector<TriangleVertexIndexes> triangleVertexIndexes;
-    TriangleRasterizationFunctions triangle_rasterization_functions;
-    pair<vector<point3d>,vector<TriangleVertexIndexes>> ans=triangle_rasterization_functions.parseObjFile("/home/harsh/cube/tinyrenderer/obj/african_head/african_head.obj",(float)WIDTH,(float)HEIGHT);
+    pair<vector<point3d>,vector<TriangleVertexIndexes>> ans=TriangleRasterization::parseObjFile("/home/harsh/cube/tinyrenderer/obj/african_head/african_head.obj",(float)WIDTH,(float)HEIGHT);
     vertices=ans.first;
     triangleVertexIndexes=ans.second;
     vector<vector<float>> z_buffer(WIDTH,vector<float>(HEIGHT,0));
@@ -30,8 +29,8 @@ int main(){
         // uint8_t num3=dist(rd);
         // uint8_t num4=dist(rd);
         // TGAColor chosen_color={num1,num2,num3,num4};
-        triangle_rasterization_functions.z_buffer_grayscale_triangle_rasterization(Triangle3d{point3d{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y,vertices[indexTriplet.vertex1Index-1].z},point3d{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y,vertices[indexTriplet.vertex2Index-1].z},point3d{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y,vertices[indexTriplet.vertex3Index-1].z}},z_buffer,framebuffer);
-        // triangle_rasterization_functions.z_buffer_triangle_rasterization(Triangle3d{point3d{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y,vertices[indexTriplet.vertex1Index-1].z},point3d{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y,vertices[indexTriplet.vertex2Index-1].z},point3d{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y,vertices[indexTriplet.vertex3Index-1].z}},chosen_color,z_buffer,framebuffer);
+        TriangleRasterization::z_buffer_grayscale_triangle_rasterization(Triangle3d{point3d{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y,vertices[indexTriplet.vertex1Index-1].z},point3d{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y,vertices[indexTriplet.vertex2Index-1].z},point3d{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y,vertices[indexTriplet.vertex3Index-1].z}},z_buffer,framebuffer);
+        // TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d{point3d{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y,vertices[indexTriplet.vertex1Index-1].z},point3d{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y,vertices[indexTriplet.vertex2Index-1].z},point3d{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y,vertices[indexTriplet.vertex3Index-1].z}},chosen_color,z_buffer,framebuffer);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/zbuffer_grayscale_head.tga");
     return 0;

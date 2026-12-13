@@ -10,7 +10,7 @@ struct TriangleVertexIndexes{
     int vertex3Index;
 };
 
-struct TriangleRasterizationFunctions{
+namespace TriangleRasterization{
     float l1(float x,float y,Triangle triangle);
     float l2(float x,float y,Triangle triangle);
     float l3(float x,float y,Triangle triangle);

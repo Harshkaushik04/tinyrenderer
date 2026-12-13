@@ -19,9 +19,8 @@ int main(){
     point p4={static_cast<float>(dx),static_cast<float>(dy)};
     Triangle triangle1{p1,p2,p3};
     Triangle triangle2{p1,p3,p4};
-    TriangleRasterizationFunctions triangle_rasterization_functions;
-    triangle_rasterization_functions.triangle_rasterization(triangle1,red,framebuffer);
-    triangle_rasterization_functions.triangle_rasterization(triangle2,yellow,framebuffer);
+    TriangleRasterization::triangle_rasterization(triangle1,red,framebuffer);
+    TriangleRasterization::triangle_rasterization(triangle2,yellow,framebuffer);
     framebuffer.write_tga_file("rasterization/triangle.tga");
     return 0;
 }
