@@ -25,7 +25,7 @@ int main(){
     triangleVertexIndexes=ans.second;
     int len=vertices.size();
     for(int i=0;i<len;i++){
-        vertices[i]=Camera::rotateInY(vertices[i],M_PI/6);
+        vertices[i]=Camera::rotateInZ(vertices[i],M_PI/12);
         vertices[i].x=(vertices[i].x+sqrt(2))*(WIDTH-1)/(2*sqrt(2));
         vertices[i].z=(vertices[i].z+sqrt(2))*(255-1)/(2*sqrt(2));
         vertices[i].y=(vertices[i].y+sqrt(2))*(HEIGHT-1)/(2*sqrt(2));
