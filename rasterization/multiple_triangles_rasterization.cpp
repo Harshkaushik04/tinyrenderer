@@ -82,14 +82,13 @@ int main(){
             triangleVertexIndexes.push_back(TriangleVertexIndexes{v1Index,v2Index,v3Index});
         }
     }
-    TriangleRasterizationFunctions triangle_rasterization_functions;
     for(TriangleVertexIndexes indexTriplet:triangleVertexIndexes){
         uint8_t num1=dist(rd);
         uint8_t num2=dist(rd);
         uint8_t num3=dist(rd);
         uint8_t num4=dist(rd);
         TGAColor chosen_color={num1,num2,num3,num4};
-        triangle_rasterization_functions.improved_triangle_rasterization(Triangle{point{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y},point{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y},point{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y}},chosen_color,framebuffer);
+        TriangleRasterization::improved_triangle_rasterization(Triangle{point{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y},point{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y},point{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y}},chosen_color,framebuffer);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/improved_diablo.tga");
     return 0;
