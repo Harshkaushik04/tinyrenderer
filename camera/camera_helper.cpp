@@ -20,3 +20,25 @@ point3d Camera::centralProjection(point3d vertex,float c){
     float z=vertex.z;
     return point3d{x/(1-z/c),y/(1-z/c),z/(1-z/c)};
 }
+
+mat<4,4> Camera::makeCameraTransformationMatrix(vec3 l,vec3 m,vec3 n,vec3 center){
+    mat<4,4> mat1=mat<4,4>({{l[0],l[1],l[2],0},{m[0],m[1],m[2],0},{n[0],n[1],n[2],0},{0,0,0,1}});
+    mat<4,4> mat2=mat<4,4>({{1,0,0,-center[0]},{0,1,0,-center[1]},{0,0,1,-center[2]},{0,0,0,1}});
+    return mat1*mat2;
+}
+
+mat<4,4> Camera::makePerspectiveProjectionMatrix(vec3 eye,vec3 center){
+    float f=eye.distance(center);
+    return mat<4,4>({{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,-1/f,1}});
+}
+
+mat<4,4> Camera::makeViewPortTransformationMatrix(float w,float h,float x1,float y1){
+    return mat<4,4>({{w/2,0,0,w/2+x1},{0,h/2,0,h/2+y1},{0,0,255.0f/2.0f,255.0f/2.0f},{0,0,0,1}});
+}
+
+vec3 Camera::vertexPipeline(vec3 initialPoint,vec3 l,vec3 m,vec3 n,vec3 center,vec3 eye,float w,float h,float x1,float y1){
+    mat<4,4> finalMatrix=makeViewPortTransformationMatrix(w,h,x1,y1)*makePerspectiveProjectionMatrix(eye,center)*makeCameraTransformationMatrix(l,m,n,center);
+    vec4 point=vec<4>({initialPoint[0],initialPoint[1],initialPoint[2],1});
+    vec<4> ans=finalMatrix*point;
+    return vec3({ans[0]/ans[3],ans[1]/ans[3],ans[2]/ans[3]});
+}

@@ -20,12 +20,12 @@ int main(){
     vector<TGAColor> colors={white,green,red,blue,yellow};
     vector<point3d> vertices;
     vector<TriangleVertexIndexes> triangleVertexIndexes;
-    pair<vector<point3d>,vector<TriangleVertexIndexes>> ans=TriangleRasterization::parseObjFileWithoutRescalingVertices("/home/harsh/cube/tinyrenderer/obj/african_head/african_head.obj",(float)WIDTH,(float)HEIGHT);
+    pair<vector<point3d>,vector<TriangleVertexIndexes>> ans=TriangleRasterization::parseObjFileWithoutRescalingVertices("/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose.obj",(float)WIDTH,(float)HEIGHT);
     vertices=ans.first;
     triangleVertexIndexes=ans.second;
     int len=vertices.size();
     for(int i=0;i<len;i++){
-        vertices[i]=Camera::rotateInZ(vertices[i],M_PI/12);
+        vertices[i]=Camera::rotateInY(vertices[i],M_PI);
         vertices[i].x=(vertices[i].x+sqrt(2))*(WIDTH-1)/(2*sqrt(2));
         vertices[i].z=(vertices[i].z+sqrt(2))*(255-1)/(2*sqrt(2));
         vertices[i].y=(vertices[i].y+sqrt(2))*(HEIGHT-1)/(2*sqrt(2));
@@ -42,6 +42,6 @@ int main(){
         TriangleRasterization::z_buffer_grayscale_triangle_rasterization(Triangle3d{point3d{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y,vertices[indexTriplet.vertex1Index-1].z},point3d{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y,vertices[indexTriplet.vertex2Index-1].z},point3d{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y,vertices[indexTriplet.vertex3Index-1].z}},z_buffer,framebuffer);
         // TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d{point3d{vertices[indexTriplet.vertex1Index-1].x,vertices[indexTriplet.vertex1Index-1].y,vertices[indexTriplet.vertex1Index-1].z},point3d{vertices[indexTriplet.vertex2Index-1].x,vertices[indexTriplet.vertex2Index-1].y,vertices[indexTriplet.vertex2Index-1].z},point3d{vertices[indexTriplet.vertex3Index-1].x,vertices[indexTriplet.vertex3Index-1].y,vertices[indexTriplet.vertex3Index-1].z}},chosen_color,z_buffer,framebuffer);
     }
-    framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/zbuffer_grayscale_head_rotated.tga");
+    framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/zbuffer_grayscale_diablo_rotated.tga");
     return 0;
 }
