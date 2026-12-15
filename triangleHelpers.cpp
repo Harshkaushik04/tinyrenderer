@@ -101,3 +101,13 @@ void TriangleFunctions::make_triangle(point p1,point p2,point p3, TGAColor c1,TG
     make_line(p2,p3,c2,framebuffer);
     make_line(p3,p1,c3,framebuffer);
 }
+
+vec3 VecTriangle3d::normalUnitVector(){ // CCW triangles in .obj
+    vec3 edge1=p2-p1;
+    vec3 edge2=p3-p2;
+    return edge1.vectorProduct(edge2)/(edge1.modulus()*edge2.modulus());
+}
+
+vec3 VecTriangle3d::centroid(){
+    return(this->p1+this->p2+this->p3)/3;
+}

@@ -19,11 +19,13 @@ struct vec{
     vec<N> operator*(vec<N>);
     vec<N> operator/(vec<N>);
     float dotProduct(vec<N>);
+    vec<3> vectorProduct(vec<3>);
     vec<N> operator+(float);
     vec<N> operator-(float);
     vec<N> operator*(float);
     vec<N> operator/(float);
     float distance(vec<N>);
+    float modulus();
 };
 
 typedef vec<2> vec2;
@@ -177,6 +179,26 @@ float vec<N>::distance(vec<N> otherVector){
     float ans=0;
     for(int i=0;i<N;i++){
         ans+=(this->numbers[i]-otherVector.numbers[i])*(this->numbers[i]-otherVector.numbers[i]);
+    }
+    return sqrt(ans);
+}
+
+template<>
+inline vec<3> vec<3>::vectorProduct(vec<3> otherVec){
+    float x1=this->numbers[0];
+    float y1=this->numbers[1];
+    float z1=this->numbers[2];
+    float x2=otherVec[0];
+    float y2=otherVec[1];
+    float z2=otherVec[2];
+    return vec<3>({y1*z2-z1*y2,z1*x2-x1*z2,x1*y2-y1*x2});
+}
+
+template<int N>
+float vec<N>::modulus(){
+    float ans=0;
+    for(int i=0;i<N;i++){
+        ans+=(this->numbers[i]*this->numbers[i]);
     }
     return sqrt(ans);
 }

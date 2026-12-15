@@ -1,0 +1,25 @@
+#include "shaders.h"
+#include<iostream>
+
+float PhongReflectionModel::diffuseTerm(vec3 lightSourceVec,vec3 n){
+    vec3 l=vec3({0,0,0})-lightSourceVec;
+    float ans=l.dotProduct(n)/(l.modulus()*n.modulus());
+    if(ans<0) return 0;
+    return ans;
+}
+
+float PhongReflectionModel::specularTerm(vec3 v,vec3 n,vec3 lightSourceVec){
+    vec3 r=lightSourceVec-n*2*n.dotProduct(lightSourceVec);
+    float ans=r.dotProduct(v)/(r.modulus()*v.modulus());
+    if(ans<0) return 0;
+    return ans;
+}
+
+float PhongReflectionModel::phongReflectionCalculator(float alpha,float beta,float gamma,vec3 lightSourceVec,vec3 camera,VecTriangle3d triangle){
+    vec3 v=camera-triangle.centroid();
+    vec3 n=triangle.normalUnitVector();
+    float diffuseTerm1=diffuseTerm(lightSourceVec,n);
+    float specularTerm1=specularTerm(v,n,lightSourceVec);
+    std::cout<<"ambient term:"<<alpha<<",diffuse term:"<<diffuseTerm1<<",specularTerm:"<<specularTerm1<<std::endl;
+    return (alpha+beta*diffuseTerm1+gamma*specularTerm1);
+}

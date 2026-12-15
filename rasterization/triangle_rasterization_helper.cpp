@@ -210,9 +210,15 @@ void TriangleRasterization::vec_z_buffer_grayscale_triangle_rasterization(VecTri
     float totalSignedArea=signedArea(triangle2d);
     if(abs(totalSignedArea)<epsilon) return;
     for(int x=x_min;x<=x_max;x++){
-        if(x<0 || x>width) continue;
+        if(x<=-0.5 || x>=width-0.5){
+            // cout<<"hello:"<<x<<endl;
+            continue;
+        }
         for(int y=y_min;y<=y_max;y++){
-            if(y<0 || y>height) continue;
+            if(y<=-0.5 || y>=height-0.5){
+                // cout<<"hello1:"<<x<<","<<y<<endl;
+                continue;
+            }
             Triangle pab{point{(float)x,(float)y},point{p1[0],p1[1]},point{p2[0],p2[1]}};
             Triangle pbc{point{(float)x,(float)y},point{p2[0],p2[1]},point{p3[0],p3[1]}};
             Triangle pca{point{(float)x,(float)y},point{p3[0],p3[1]},point{p1[0],p1[1]}};
@@ -231,6 +237,49 @@ void TriangleRasterization::vec_z_buffer_grayscale_triangle_rasterization(VecTri
         }
     }
 }
+
+void TriangleRasterization::vec_z_buffer_single_color_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,TGAColor color){
+    vec3 p1=triangle.p1;
+    vec3 p2=triangle.p2;
+    vec3 p3=triangle.p3;
+    Triangle triangle2d{point{p1[0],p1[1]},point{p2[0],p2[1]},point{p3[0],p3[1]}};
+    float x_min=round(min(min(p1[0],p2[0]),p3[0]));
+    float x_max=round(max(max(p1[0],p2[0]),p3[0]));
+    float y_min=round(min(min(p1[1],p2[1]),p3[1]));
+    float y_max=round(max(max(p1[1],p2[1]),p3[1]));
+    float z1=p1[2];
+    float z2=p2[2];
+    float z3=p3[2];
+    float totalSignedArea=signedArea(triangle2d);
+    if(abs(totalSignedArea)<epsilon) return;
+    for(int x=x_min;x<=x_max;x++){
+        if(x<=-0.5 || x>=width-0.5){
+            // cout<<"hello:"<<x<<endl;
+            continue;
+        }
+        for(int y=y_min;y<=y_max;y++){
+            if(y<=-0.5 || y>=height-0.5){
+                // cout<<"hello1:"<<x<<","<<y<<endl;
+                continue;
+            }
+            Triangle pab{point{(float)x,(float)y},point{p1[0],p1[1]},point{p2[0],p2[1]}};
+            Triangle pbc{point{(float)x,(float)y},point{p2[0],p2[1]},point{p3[0],p3[1]}};
+            Triangle pca{point{(float)x,(float)y},point{p3[0],p3[1]},point{p1[0],p1[1]}};
+            float alpha=signedArea(pbc)/totalSignedArea;
+            float beta=signedArea(pca)/totalSignedArea;
+            float gamma=signedArea(pab)/totalSignedArea;
+            float z=alpha*z1+beta*z2+gamma*z3;
+            if(z_buffer[round(x)][round(y)]<z){
+                if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)<epsilon && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)<epsilon && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)<epsilon) return;
+                else if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)>=0 && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)>=0 && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)>=0){
+                    z_buffer[round(x)][round(y)]=z;
+                    framebuffer.set(x,y,color);
+                }
+            }
+        }
+    }
+}
+
 
 pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterization::parseObjFile(string filename,float width,float height){
     ifstream file(filename);

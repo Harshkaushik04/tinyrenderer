@@ -36,8 +36,32 @@ mat<4,4> Camera::makeViewPortTransformationMatrix(float w,float h,float x1,float
     return mat<4,4>({{w/2,0,0,w/2+x1},{0,h/2,0,h/2+y1},{0,0,255.0f/2.0f,255.0f/2.0f},{0,0,0,1}});
 }
 
+mat<4,4> Camera::makeViewPortTransformationZUnchangedMatrix(float w,float h,float x1,float y1){
+    return mat<4,4>({{w/2,0,0,w/2+x1},{0,h/2,0,h/2+y1},{0,0,1,0},{0,0,0,1}});
+}
+
+
 vec3 Camera::vertexPipeline(vec3 initialPoint,vec3 l,vec3 m,vec3 n,vec3 center,vec3 eye,float w,float h,float x1,float y1){
     mat<4,4> finalMatrix=makeViewPortTransformationMatrix(w,h,x1,y1)*makePerspectiveProjectionMatrix(eye,center)*makeCameraTransformationMatrix(l,m,n,center);
+    vec4 point=vec<4>({initialPoint[0],initialPoint[1],initialPoint[2],1});
+    vec<4> ans=finalMatrix*point;
+    return vec3({ans[0]/ans[3],ans[1]/ans[3],ans[2]/ans[3]});
+}
+
+vec3 Camera::vertexPipelineZunchanged(vec3 initialPoint,vec3 l,vec3 m,vec3 n,vec3 center,vec3 eye,float w,float h,float x1,float y1){
+    mat<4,4> finalMatrix=makeViewPortTransformationZUnchangedMatrix(w,h,x1,y1)*makePerspectiveProjectionMatrix(eye,center)*makeCameraTransformationMatrix(l,m,n,center);
+    vec4 point=vec<4>({initialPoint[0],initialPoint[1],initialPoint[2],1});
+    vec<4> ans=finalMatrix*point;
+    return vec3({ans[0]/ans[3],ans[1]/ans[3],ans[2]/ans[3]});
+}
+
+vec3 Camera::vertexPipelineZunchanged(vec3 initialPoint,vec3 up,vec3 center,vec3 eye,float w,float h,float x1,float y1){
+    vec3 n=(eye-center)/(eye-center).modulus();
+    vec3 lIntermediate=up.vectorProduct(n);
+    vec3 l=lIntermediate/lIntermediate.modulus();
+    vec3 mIntermediate=n.vectorProduct(l);
+    vec3 m=mIntermediate/mIntermediate.modulus();
+    mat<4,4> finalMatrix=makeViewPortTransformationZUnchangedMatrix(w,h,x1,y1)*makePerspectiveProjectionMatrix(eye,center)*makeCameraTransformationMatrix(l,m,n,center);
     vec4 point=vec<4>({initialPoint[0],initialPoint[1],initialPoint[2],1});
     vec<4> ans=finalMatrix*point;
     return vec3({ans[0]/ans[3],ans[1]/ans[3],ans[2]/ans[3]});
