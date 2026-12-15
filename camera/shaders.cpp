@@ -3,7 +3,7 @@
 
 float PhongReflectionModel::diffuseTerm(vec3 lightSourceVec,vec3 n){
     vec3 l=vec3({0,0,0})-lightSourceVec;
-    float ans=l.dotProduct(n)/(l.modulus()*n.modulus());
+    float ans=pow(l.dotProduct(n)/(l.modulus()*n.modulus()),10);
     if(ans<0) return 0;
     return ans;
 }
