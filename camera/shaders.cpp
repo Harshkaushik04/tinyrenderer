@@ -3,14 +3,14 @@
 
 float PhongReflectionModel::diffuseTerm(vec3 lightSourceVec,vec3 n){
     vec3 l=vec3({0,0,0})-lightSourceVec;
-    float ans=pow(l.dotProduct(n)/(l.modulus()*n.modulus()),10);
+    float ans=l.dotProduct(n)/(l.modulus()*n.modulus());
     if(ans<0) return 0;
     return ans;
 }
 
 float PhongReflectionModel::specularTerm(vec3 v,vec3 n,vec3 lightSourceVec){
     vec3 r=lightSourceVec-n*2*n.dotProduct(lightSourceVec);
-    float ans=r.dotProduct(v)/(r.modulus()*v.modulus());
+    float ans=pow(r.dotProduct(v)/(r.modulus()*v.modulus()),35);
     if(ans<0) return 0;
     return ans;
 }
