@@ -90,7 +90,16 @@ float TriangleRasterization::signedArea(Triangle triangle){
     return signedArea;
 }
 
-void TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d triangle,TGAColor color,vector<vector<float>>& z_buffer,TGAImage& framebuffer){
+float TriangleRasterization::signedArea(VecTriangle3d triangle){
+    vec3 p1=triangle.p1;
+    vec3 p2=triangle.p2;
+    vec3 p3=triangle.p3;
+    float signedArea=(p1[0]*(p2[1]-p3[1])-p2[0]*(p1[1]-p3[1])+p3[0]*(p1[1]-p2[1]))/2;
+    return signedArea;
+}
+
+void TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d triangle,TGAColor color,
+    vector<vector<float>>& z_buffer,TGAImage& framebuffer){
     point3d p1=triangle.p1;
     point3d p2=triangle.p2;
     point3d p3=triangle.p3;
@@ -124,7 +133,8 @@ void TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d triangle,
     }
 }
 
-void TriangleRasterization::vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,TGAColor color,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height){
+void TriangleRasterization::vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,
+    TGAColor color,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height){
     vec3 p1=triangle.p1;
     vec3 p2=triangle.p2;
     vec3 p3=triangle.p3;
@@ -160,7 +170,8 @@ void TriangleRasterization::vec_z_buffer_triangle_rasterization(VecTriangle3d tr
     }
 }
 
-void TriangleRasterization::z_buffer_grayscale_triangle_rasterization(Triangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer){
+void TriangleRasterization::z_buffer_grayscale_triangle_rasterization(Triangle3d triangle,
+    std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer){
     point3d p1=triangle.p1;
     point3d p2=triangle.p2;
     point3d p3=triangle.p3;
@@ -195,7 +206,8 @@ void TriangleRasterization::z_buffer_grayscale_triangle_rasterization(Triangle3d
     }
 }
 
-void TriangleRasterization::vec_z_buffer_grayscale_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height){
+void TriangleRasterization::vec_z_buffer_grayscale_triangle_rasterization(VecTriangle3d triangle,
+    std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height){
     vec3 p1=triangle.p1;
     vec3 p2=triangle.p2;
     vec3 p3=triangle.p3;
@@ -238,7 +250,8 @@ void TriangleRasterization::vec_z_buffer_grayscale_triangle_rasterization(VecTri
     }
 }
 
-void TriangleRasterization::vec_z_buffer_single_color_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,TGAColor color){
+void TriangleRasterization::vec_z_buffer_single_color_triangle_rasterization(VecTriangle3d triangle,
+    std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,TGAColor color){
     vec3 p1=triangle.p1;
     vec3 p2=triangle.p2;
     vec3 p3=triangle.p3;
@@ -279,6 +292,64 @@ void TriangleRasterization::vec_z_buffer_single_color_triangle_rasterization(Vec
         }
     }
 }
+
+void TriangleRasterization::per_pixel_phong_reflection_model_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,
+    std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,
+    int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,Normals normals){
+    float alpha=reflectionParams.alpha;
+    float beta=reflectionParams.beta;
+    float gamma=reflectionParams.gamma;
+    vec3 lightSourceVec=reflectionParams.lightSourceVec;
+    vec3 camera=reflectionParams.camera;
+    vec3 normal1=normals.normal1;
+    vec3 normal2=normals.normal2;
+    vec3 normal3=normals.normal3;
+    vec3 p1=triangle.p1;
+    vec3 p2=triangle.p2;
+    vec3 p3=triangle.p3;
+    Triangle triangle2d{point{p1[0],p1[1]},point{p2[0],p2[1]},point{p3[0],p3[1]}};
+    float x_min=round(min(min(p1[0],p2[0]),p3[0]));
+    float x_max=round(max(max(p1[0],p2[0]),p3[0]));
+    float y_min=round(min(min(p1[1],p2[1]),p3[1]));
+    float y_max=round(max(max(p1[1],p2[1]),p3[1]));
+    float z1=p1[2];
+    float z2=p2[2];
+    float z3=p3[2];
+    float totalSignedArea=signedArea(triangle2d);
+    if(abs(totalSignedArea)<epsilon) return;
+    for(int x=x_min;x<=x_max;x++){
+        if(x<=-0.5 || x>=width-0.5){
+            // cout<<"hello:"<<x<<endl;
+            continue;
+        }
+        for(int y=y_min;y<=y_max;y++){
+            if(y<=-0.5 || y>=height-0.5){
+                // cout<<"hello1:"<<x<<","<<y<<endl;
+                continue;
+            }
+            VecTriangle3d pbc{vec3({(float)x,(float)y,0}),p2,p3};
+            VecTriangle3d pca{vec3({(float)x,(float)y,0}),p3,p1};
+            VecTriangle3d pab{vec3({(float)x,(float)y,0}),p1,p2};
+            float alphaPointTriangle=signedArea(pbc)/totalSignedArea;
+            float betaPointTriangle=signedArea(pca)/totalSignedArea;
+            float gammaPointTriangle=signedArea(pab)/totalSignedArea;
+            float z=alphaPointTriangle*z1+betaPointTriangle*z2+gammaPointTriangle*z3;
+            vec3 normal=normal1*alphaPointTriangle+normal2*betaPointTriangle+normal3*gammaPointTriangle;
+            if(z_buffer[round(x)][round(y)]<z){
+                if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)<epsilon && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)<epsilon && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)<epsilon) return;
+                else if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)>=0 && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)>=0 && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)>=0){
+                    vec3 pixelPoint=vec3({(float)x,(float)y,(float)z});
+                    float illumination=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,gamma,lightSourceVec,camera,normal,pixelPoint);
+                    float scaledIllumination=illumination*255;
+                    TGAColor color={(uint8_t)scaledIllumination,(uint8_t)scaledIllumination,(uint8_t)scaledIllumination,255};
+                    z_buffer[round(x)][round(y)]=z;
+                    framebuffer.set(x,y,color);
+                }
+            }
+        }
+    }
+}
+
 
 
 pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterization::parseObjFile(string filename,float width,float height){
@@ -554,4 +625,121 @@ pair<vector<vec3>,vector<TriangleVertexIndexes>> TriangleRasterization::vecParse
         }
     }
     return {vertices,triangleVertexIndexes};
+}
+
+Model TriangleRasterization::perPixelPhongReflectionModelvecParseObjFileWithoutRescalingVertices(string filename){
+    ifstream file(filename);
+    string line;
+    string xS,yS,zS;
+    float x,y,z;
+    string v1IndexS,v2IndexS,v3IndexS,n1IndexS,n2IndexS,n3IndexS;
+    int v1Index,v2Index,v3Index,n1Index,n2Index,n3Index;
+    vector<vec3> vertices;
+    vector<vec3> normals;
+    vector<TriangleInfo> triangleInfo;
+    while(getline(file,line)){
+        if(line[0]=='v' && line[1]==' '){
+            int i=2;
+            xS="";
+            while(line[i]!=' '){
+                xS+=line[i];
+                i++;
+            }
+            i++;
+            yS="";
+            while(line[i]!=' '){
+                yS+=line[i];
+                i++;
+            }
+            i++;
+            zS="";
+            while(line[i]!=' '){
+                zS+=line[i];
+                i++;
+            }
+            x=stof(xS);
+            y=stof(yS);
+            z=stof(zS);
+            vertices.push_back(vec3({x,y,z}));
+            cout<<x<<","<<y<<","<<z<<endl;
+        }
+        else if(line[0]=='f'){
+            int i=2;
+            v1IndexS="";
+            while(line[i]!='/'){
+                v1IndexS+=line[i];
+                i++;
+            }
+            i++;
+            while(line[i]!='/') i++;
+            i++;
+            n1IndexS="";
+            while(line[i]!=' '){
+                n1IndexS+=line[i];
+                i++;
+            }
+            i++;
+            v2IndexS="";
+            while(line[i]!='/'){
+                v2IndexS+=line[i];
+                i++;
+            }
+            i++;
+            while(line[i]!='/') i++;
+            i++;
+            n2IndexS="";
+            while(line[i]!=' '){
+                n2IndexS+=line[i];
+                i++;
+            }
+            i++;
+            v3IndexS="";
+            while(line[i]!='/'){
+                v3IndexS+=line[i];
+                i++;
+            }
+            i++;
+            while(line[i]!='/') i++;
+            i++;
+            n3IndexS="";
+            while(line[i]!=' '){
+                n3IndexS+=line[i];
+                i++;
+            }
+            cout<<"vIndexes:"<<v1IndexS<<","<<v2IndexS<<","<<v3IndexS<<"nIndexes:"<<n1Index<<n2Index<<n3Index<<endl;
+            v1Index=stoi(v1IndexS);
+            v2Index=stoi(v2IndexS);
+            v3Index=stoi(v3IndexS);
+            n1Index=stoi(n1IndexS);
+            n2Index=stoi(n2IndexS);
+            n3Index=stoi(n3IndexS);
+            triangleInfo.push_back(TriangleInfo{v1Index,v2Index,v3Index,n1Index,n2Index,n3Index});
+        }
+        else if(line[0]=='v' && line[1]=='n'){
+            int i=4;
+            xS="";
+            while(line[i]!=' '){
+                xS+=line[i];
+                i++;
+            }
+            i++;
+            yS="";
+            while(line[i]!=' '){
+                yS+=line[i];
+                i++;
+            }
+            i++;
+            zS="";
+            while(line[i]!=' '){
+                zS+=line[i];
+                i++;
+            }
+            x=stof(xS);
+            y=stof(yS);
+            z=stof(zS);
+            normals.push_back(vec3({x,y,z}));
+            cout<<x<<","<<y<<","<<z<<endl;
+        }
+    }
+    return {vertices,normals,triangleInfo};
 }
