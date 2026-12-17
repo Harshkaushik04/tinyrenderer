@@ -362,9 +362,9 @@ void TriangleRasterization::per_pixel_phong_reflection_model_normals_mapping_vec
     vec3 p2=triangle.p2;
     vec3 p3=triangle.p3;
     Triangle triangle2d{point{p1[0],p1[1]},point{p2[0],p2[1]},point{p3[0],p3[1]}};
-    vec3 np1=textureCoOrdinatesTraingle.np1;
-    vec3 np2=textureCoOrdinatesTraingle.np2;
-    vec3 np3=textureCoOrdinatesTraingle.np3;
+    vec3 np1=textureCoOrdinatesTraingle.tp1;
+    vec3 np2=textureCoOrdinatesTraingle.tp2;
+    vec3 np3=textureCoOrdinatesTraingle.tp3;
     float x_min=round(min(min(p1[0],p2[0]),p3[0]));
     float x_max=round(max(max(p1[0],p2[0]),p3[0]));
     float y_min=round(min(min(p1[1],p2[1]),p3[1]));
@@ -412,6 +412,69 @@ void TriangleRasterization::per_pixel_phong_reflection_model_normals_mapping_vec
     }
 }
 
+void TriangleRasterization::per_pixel_phong_reflection_model_all_3mappings_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,VecTriangle3d initialTriangle,
+    std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,
+    TextureCoOrdinatesTraingle textureCoOrdinatesTraingle,TGAImage& normalsImg,TGAImage& colorsImg,TGAImage& specularsImg){
+    float alpha=reflectionParams.alpha;
+    float beta=reflectionParams.beta;
+    float gamma=reflectionParams.gamma;
+    vec3 lightSourceVec=reflectionParams.lightSourceVec;
+    vec3 camera=reflectionParams.camera;
+    vec3 p1=triangle.p1;
+    vec3 p2=triangle.p2;
+    vec3 p3=triangle.p3;
+    Triangle triangle2d{point{p1[0],p1[1]},point{p2[0],p2[1]},point{p3[0],p3[1]}};
+    vec3 tp1=textureCoOrdinatesTraingle.tp1;
+    vec3 tp2=textureCoOrdinatesTraingle.tp2;
+    vec3 tp3=textureCoOrdinatesTraingle.tp3;
+    float x_min=round(min(min(p1[0],p2[0]),p3[0]));
+    float x_max=round(max(max(p1[0],p2[0]),p3[0]));
+    float y_min=round(min(min(p1[1],p2[1]),p3[1]));
+    float y_max=round(max(max(p1[1],p2[1]),p3[1]));
+    float z1=p1[2];
+    float z2=p2[2];
+    float z3=p3[2];
+    float totalSignedArea=signedArea(triangle2d);
+    if(abs(totalSignedArea)<epsilon) return;
+    for(int x=x_min;x<=x_max;x++){
+        if(x<=-0.5 || x>=width-0.5){
+            // cout<<"hello:"<<x<<endl;
+            continue;
+        }
+        for(int y=y_min;y<=y_max;y++){
+            if(y<=-0.5 || y>=height-0.5){
+                // cout<<"hello1:"<<x<<","<<y<<endl;
+                continue;
+            }
+            VecTriangle3d pbc{vec3({(float)x,(float)y,0}),p2,p3};
+            VecTriangle3d pca{vec3({(float)x,(float)y,0}),p3,p1};
+            VecTriangle3d pab{vec3({(float)x,(float)y,0}),p1,p2};
+            float alphaPointTriangle=signedArea(pbc)/totalSignedArea;
+            float betaPointTriangle=signedArea(pca)/totalSignedArea;
+            float gammaPointTriangle=signedArea(pab)/totalSignedArea;
+            float z=alphaPointTriangle*z1+betaPointTriangle*z2+gammaPointTriangle*z3;
+            vec3 textureCoOrdinates=tp1*alphaPointTriangle+tp2*betaPointTriangle+tp3*gammaPointTriangle;
+            TGAColor normalClr=normalsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
+            vec3 normalNonUnit=vec3({(float)normalClr.bgra[2],(float)normalClr.bgra[1],(float)normalClr.bgra[0]})*2/255-1;
+            vec3 normal;
+            if(normalNonUnit.modulus()!=0) normal=normalNonUnit/normalNonUnit.modulus();
+            else normal=vec3({0,0,0});
+            TGAColor initialColor=colorsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
+            TGAColor specularsClr=specularsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
+            float specularTerm=(float)specularsClr.bgra[0]/255;
+            if(z_buffer[round(x)][round(y)]<z){
+                if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)<epsilon && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)<epsilon && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)<epsilon) return;
+                else if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)>=0 && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)>=0 && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)>=0){
+                    vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
+                    float illumination=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,gamma,lightSourceVec,camera,normal,pixelPoint,specularTerm);
+                    TGAColor color={(uint8_t)(initialColor.bgra[0]*illumination),(uint8_t)(initialColor.bgra[1]*illumination),(uint8_t)(initialColor.bgra[2]*illumination),255};
+                    z_buffer[round(x)][round(y)]=z;
+                    framebuffer.set(x,y,color);
+                }
+            }
+        }
+    }
+}
 
 pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterization::parseObjFile(string filename,float width,float height){
     ifstream file(filename);

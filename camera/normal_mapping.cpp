@@ -69,15 +69,15 @@ int main(){
         vec3 np2Intermediate=vtArr[indexTriplet.vt2Index-1];
         vec3 np3Intermediate=vtArr[indexTriplet.vt3Index-1];
 
-        TextureCoOrdinatesTraingle textureCoOrdinatesTraingle={
-          .np1=vec3({np1Intermediate[0]*normalsImg.width(),(1-np1Intermediate[1])*normalsImg.height(),np1Intermediate[2]}),
-          .np2=vec3({np2Intermediate[0]*normalsImg.width(),(1-np2Intermediate[1])*normalsImg.height(),np2Intermediate[2]}),
-          .np3=vec3({np3Intermediate[0]*normalsImg.width(),(1-np3Intermediate[1])*normalsImg.height(),np3Intermediate[2]}) 
+        TextureCoOrdinatesTraingle normalsTextureCoOrdinatesTraingle={
+          .tp1=vec3({np1Intermediate[0]*normalsImg.width(),(1-np1Intermediate[1])*normalsImg.height(),np1Intermediate[2]}),
+          .tp2=vec3({np2Intermediate[0]*normalsImg.width(),(1-np2Intermediate[1])*normalsImg.height(),np2Intermediate[2]}),
+          .tp3=vec3({np3Intermediate[0]*normalsImg.width(),(1-np3Intermediate[1])*normalsImg.height(),np3Intermediate[2]}) 
         };
         VecTriangle3d triangle=VecTriangle3d{vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]}),vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]}),vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]})};
         VecTriangle3d initialTriangle=VecTriangle3d{vec3({nonScaledZVertices[indexTriplet.vertex1Index-1][0],nonScaledZVertices[indexTriplet.vertex1Index-1][1],nonScaledZVertices[indexTriplet.vertex1Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex2Index-1][0],nonScaledZVertices[indexTriplet.vertex2Index-1][1],nonScaledZVertices[indexTriplet.vertex2Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex3Index-1][0],nonScaledZVertices[indexTriplet.vertex3Index-1][1],nonScaledZVertices[indexTriplet.vertex3Index-1][2]})};
         // cout<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<",scaledIllumination:"<<scaledIllumination<<endl;
-        TriangleRasterization::per_pixel_phong_reflection_model_normals_mapping_vec_z_buffer_triangle_rasterization(triangle,initialTriangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,textureCoOrdinatesTraingle,normalsImg);
+        TriangleRasterization::per_pixel_phong_reflection_model_normals_mapping_vec_z_buffer_triangle_rasterization(triangle,initialTriangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normalsTextureCoOrdinatesTraingle,normalsImg);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/"+Constants::NAME+".tga");
     return 0;

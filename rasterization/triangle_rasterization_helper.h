@@ -53,9 +53,9 @@ struct ModelV2{
 };
 
 struct TextureCoOrdinatesTraingle{
-    vec3 np1;
-    vec3 np2;
-    vec3 np3;
+    vec3 tp1;
+    vec3 tp2;
+    vec3 tp3;
 };
 
 namespace TriangleRasterization{
@@ -71,6 +71,7 @@ namespace TriangleRasterization{
     void vec_z_buffer_single_color_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,TGAColor color);
     void per_pixel_phong_reflection_model_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,Normals normals);
     void per_pixel_phong_reflection_model_normals_mapping_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle textureCoOrdinatesTraingle,TGAImage& normalsImg);
+    void per_pixel_phong_reflection_model_all_3mappings_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle textureCoOrdinatesTraingle,TGAImage& normalsImg,TGAImage& colorsImg,TGAImage& specularsImg);
     bool isSignedAreaPositive(Triangle triangle);
     float signedArea(Triangle triangle);
     float signedArea(VecTriangle3d triangle);

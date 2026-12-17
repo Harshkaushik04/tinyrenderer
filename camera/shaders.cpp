@@ -31,3 +31,11 @@ float PhongReflectionModel::perPixelPhongReflectionCalculator(float alpha,float 
     // std::cout<<"ambient term:"<<alpha<<",diffuse term:"<<diffuseTerm1<<",specularTerm:"<<specularTerm1<<std::endl;
     return (alpha+beta*diffuseTerm1+gamma*specularTerm1);
 }
+
+float PhongReflectionModel::perPixelPhongReflectionCalculator(float alpha,float beta,float gamma,vec3 lightSourceVec,vec3 camera,vec3 normal,vec3 point,float specularMultiplier){
+    vec3 v=camera-point;
+    float diffuseTerm1=diffuseTerm(lightSourceVec,normal);
+    float specularTerm1=specularTerm(v,normal,lightSourceVec,35);
+    // std::cout<<"ambient term:"<<alpha<<",diffuse term:"<<diffuseTerm1<<",specularTerm:"<<specularTerm1<<std::endl;
+    return (alpha+beta*diffuseTerm1+gamma*specularTerm1*specularMultiplier);
+}
