@@ -21,6 +21,18 @@ struct TriangleInfo{
     int normal3Index;
 };
 
+struct TriangleInfoV2{
+    int vertex1Index;
+    int vertex2Index;
+    int vertex3Index;
+    int vt1Index;
+    int vt2Index;
+    int vt3Index;
+    int vn1Index;
+    int vn2Index;
+    int vn3Index;
+};
+
 struct Normals{
     vec3 normal1;
     vec3 normal2;
@@ -31,6 +43,19 @@ struct Model {
     std::vector<vec3> vertices;       // v
     std::vector<vec3> normals;        // vn
     std::vector<TriangleInfo> triangleInfo;  // f (vertex + normal indices)
+};
+
+struct ModelV2{
+    std::vector<vec3> vertices;       // v
+    std::vector<vec3> vnArr;
+    std::vector<vec3> vtArr;
+    std::vector<TriangleInfoV2> triangleInfo;  // f (vertex + normal indices)
+};
+
+struct TextureCoOrdinatesTraingle{
+    vec3 np1;
+    vec3 np2;
+    vec3 np3;
 };
 
 namespace TriangleRasterization{
@@ -44,7 +69,8 @@ namespace TriangleRasterization{
     void z_buffer_grayscale_triangle_rasterization(Triangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer);
     void vec_z_buffer_grayscale_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height);
     void vec_z_buffer_single_color_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,TGAColor color);
-    void per_pixel_phong_reflection_model_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,Normals normals);
+    void per_pixel_phong_reflection_model_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,Normals normals);
+    void per_pixel_phong_reflection_model_normals_mapping_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle textureCoOrdinatesTraingle,TGAImage& normalsImg);
     bool isSignedAreaPositive(Triangle triangle);
     float signedArea(Triangle triangle);
     float signedArea(VecTriangle3d triangle);
@@ -53,4 +79,5 @@ namespace TriangleRasterization{
     std::pair<std::vector<point3d>,std::vector<TriangleVertexIndexes>> parseObjFileWithoutRescalingVertices(std::string filename,float width,float height);
     std::pair<std::vector<vec3>,std::vector<TriangleVertexIndexes>> vecParseObjFileWithoutRescalingVertices(std::string filename,float width,float height);
     Model perPixelPhongReflectionModelvecParseObjFileWithoutRescalingVertices(std::string filename);
+    ModelV2 perPixelPhongReflectionModelWithNormalIndexesvecParseObjFileWithoutRescalingVertices(std::string filename);
 };

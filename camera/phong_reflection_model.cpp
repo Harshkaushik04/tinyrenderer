@@ -54,13 +54,6 @@ int main(){
     TGAImage framebuffer(Constants::WIDTH, Constants::HEIGHT, TGAImage::RGB);
     // std::ofstream outFile("/home/harsh/cube/tinyrenderer/logs/"+Constants::NAME+".txt");
     for(int i=0;i<triangleVertexIndexes.size();i++){
-        // uint8_t num1=dist(rd);
-        // uint8_t num2=dist(rd);
-        // uint8_t num3=dist(rd);
-        // uint8_t num4=dist(rd);
-        // TGAColor chosen_color={num1,num2,num3,num4};
-        // outFile<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<endl;
-        // cout<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<endl;
         TriangleVertexIndexes indexTriplet=triangleVertexIndexes[i];
         VecTriangle3d triangle=VecTriangle3d{vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]}),vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]}),vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]})};
         float illumination=illuminationsArr[i];
@@ -70,7 +63,6 @@ int main(){
         if(scaledIllumination>255||scaledIllumination<0) cout<<"============================="<<endl<<endl<<"scaled illumination:"<<scaledIllumination<<endl<<endl<<"==================================="<<endl;
         TGAColor color={(uint8_t)scaledIllumination,(uint8_t)scaledIllumination,(uint8_t)scaledIllumination,255};
         TriangleRasterization::vec_z_buffer_single_color_triangle_rasterization(triangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,color);
-        // TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d{vec3{vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]},vec3{vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]},vec3{vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]}},chosen_color,z_buffer,framebuffer);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/"+Constants::NAME+".tga");
     return 0;

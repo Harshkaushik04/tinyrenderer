@@ -39,6 +39,7 @@ int main(){
     vertices=ans.vertices;
     normalsArr=ans.normals;
     triangleInfo=ans.triangleInfo;
+    nonScaledZVertices=vertices;
     int len=vertices.size();
     // float z_maxi=LONG_MIN;
     // float z_mini=MAXFLOAT;
@@ -50,9 +51,6 @@ int main(){
     // std::ofstream outFile("/home/harsh/cube/tinyrenderer/logs/"+NAME+".txt");
     for(int i=0;i<triangleInfo.size();i++){
         TriangleInfo indexTriplet=triangleInfo[i];
-        // vec3 normal1=normals[triangleInfo[i].normal1Index-1];
-        // vec3 normal2=normals[triangleInfo[i].normal2Index-1];
-        // vec3 normal3=normals[triangleInfo[i].normal3Index-1];
         PhongReflectionModel::PhongReflectionModelParams reflectionParams={
             .alpha=Constants::alpha,
             .beta=Constants::beta,
@@ -65,17 +63,10 @@ int main(){
             .normal2=normalsArr[indexTriplet.normal2Index-1],
             .normal3=normalsArr[indexTriplet.normal3Index-1],
         };
-        // uint8_t num1=dist(rd);
-        // uint8_t num2=dist(rd);
-        // uint8_t num3=dist(rd);
-        // uint8_t num4=dist(rd);
-        // TGAColor chosen_color={num1,num2,num3,num4};
-        // outFile<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<endl;
-        // cout<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<endl;
         VecTriangle3d triangle=VecTriangle3d{vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]}),vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]}),vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]})};
+        VecTriangle3d initialTriangle=VecTriangle3d{vec3({nonScaledZVertices[indexTriplet.vertex1Index-1][0],nonScaledZVertices[indexTriplet.vertex1Index-1][1],nonScaledZVertices[indexTriplet.vertex1Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex2Index-1][0],nonScaledZVertices[indexTriplet.vertex2Index-1][1],nonScaledZVertices[indexTriplet.vertex2Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex3Index-1][0],nonScaledZVertices[indexTriplet.vertex3Index-1][1],nonScaledZVertices[indexTriplet.vertex3Index-1][2]})};
         // cout<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<",scaledIllumination:"<<scaledIllumination<<endl;
-        TriangleRasterization::per_pixel_phong_reflection_model_vec_z_buffer_triangle_rasterization(triangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normals);
-        // TriangleRasterization::z_buffer_triangle_rasterization(Triangle3d{vec3{vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]},vec3{vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]},vec3{vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]}},chosen_color,z_buffer,framebuffer);
+        TriangleRasterization::per_pixel_phong_reflection_model_vec_z_buffer_triangle_rasterization(triangle,initialTriangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normals);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/"+Constants::NAME+".tga");
     return 0;
