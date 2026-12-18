@@ -479,8 +479,8 @@ void TriangleRasterization::per_pixel_phong_reflection_model_all_3mappings_vec_z
 void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_vec_z_buffer_triangle_rasterization(VecTriangle3d triangle,
     VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,
     PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle textureCoOrdinatesTraingle,
-    TGAImage& normalsImg,TGAImage& colorsImg,TGAImage& specularsImg,TGAImage& normalsTangentSpaceImg,mat<3,2> TB,
-    bool isUdeterminantZero){
+    TGAImage& colorsImg,TGAImage& specularsImg,TGAImage& normalsTangentSpaceImg,mat<3,2> TB,
+    bool isUdeterminantZero,Normals normals){
     float alpha=reflectionParams.alpha;
     float beta=reflectionParams.beta;
     float gamma=reflectionParams.gamma;
@@ -520,10 +520,8 @@ void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_vec_z
             float gammaPointTriangle=signedArea(pab)/totalSignedArea;
             float z=alphaPointTriangle*z1+betaPointTriangle*z2+gammaPointTriangle*z3;
             vec3 textureCoOrdinates=tp1*alphaPointTriangle+tp2*betaPointTriangle+tp3*gammaPointTriangle;
-            TGAColor normalClr=normalsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            vec3 normalNonUnit=vec3({(float)normalClr.bgra[2],(float)normalClr.bgra[1],(float)normalClr.bgra[0]})*2/255-1;
-            vec3 normal;
-            if(normalNonUnit.modulus()!=0) normal=normalNonUnit/normalNonUnit.modulus();
+            vec3 normal=normals.normal1*alphaPointTriangle+normals.normal2*betaPointTriangle+normals.normal3*gammaPointTriangle;
+            if(normal.modulus()!=0) normal=normal/normal.modulus();
             else normal=vec3({0,0,0});
             TGAColor initialColor=colorsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
             TGAColor specularsClr=specularsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);

@@ -40,19 +40,19 @@ int main(){
     vector<vec3> normalsArr;
     vector<TriangleInfoV2> triangleInfo;
     vector<vec3> vtArr;
+    vector<vec3> vnArr;
     ModelV2 ans=TriangleRasterization::perPixelPhongReflectionModelWithNormalIndexesvecParseObjFileWithoutRescalingVertices(Constants::file);
     vector<vec3> nonScaledZVertices;
     vertices=ans.vertices;
     normalsArr=ans.vnArr;
     triangleInfo=ans.triangleInfo;
     vtArr=ans.vtArr;
+    vnArr=ans.vnArr;
     nonScaledZVertices=vertices;
     int len=vertices.size();
-    TGAImage normalsImg;
     TGAImage colorsImg;
     TGAImage specularsImg;
     TGAImage normalsTangentSpaceImg;
-    normalsImg.read_tga_file(Constants::normals_file);
     colorsImg.read_tga_file(Constants::colors_file);
     specularsImg.read_tga_file(Constants::speculars_file);
     normalsTangentSpaceImg.read_tga_file(Constants::tangent_space_normals_file);
@@ -79,18 +79,26 @@ int main(){
         vec3 np3Intermediate=vtArr[indexTriplet.vt3Index-1];
         // normals,colors,speculars,tangent space normals img have same width,height as 1024 
         TextureCoOrdinatesTraingle normalsTextureCoOrdinatesTraingle={
-          .tp1=vec3({np1Intermediate[0]*normalsImg.width(),(1-np1Intermediate[1])*normalsImg.height(),np1Intermediate[2]}),
-          .tp2=vec3({np2Intermediate[0]*normalsImg.width(),(1-np2Intermediate[1])*normalsImg.height(),np2Intermediate[2]}),
-          .tp3=vec3({np3Intermediate[0]*normalsImg.width(),(1-np3Intermediate[1])*normalsImg.height(),np3Intermediate[2]}) 
+          .tp1=vec3({np1Intermediate[0]*colorsImg.width(),(1-np1Intermediate[1])*colorsImg.height(),np1Intermediate[2]}),
+          .tp2=vec3({np2Intermediate[0]*colorsImg.width(),(1-np2Intermediate[1])*colorsImg.height(),np2Intermediate[2]}),
+          .tp3=vec3({np3Intermediate[0]*colorsImg.width(),(1-np3Intermediate[1])*colorsImg.height(),np3Intermediate[2]}) 
         };
         vec3 p1=vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]});
         vec3 p2=vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]});
         vec3 p3=vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]});
+        vec3 vnp1=vnArr[indexTriplet.vn1Index-1];
+        vec3 vnp2=vnArr[indexTriplet.vn2Index-1];
+        vec3 vnp3=vnArr[indexTriplet.vn3Index-1];
+        Normals normals={
+            .normal1=vnp1,
+            .normal2=vnp2,
+            .normal3=vnp3
+        };
         // calculation of t and b vectors
         vec3 e0=p2-p1;
         vec3 e1=p3-p2;
-        vec3 u0=normalsTextureCoOrdinatesTraingle.tp2-normalsTextureCoOrdinatesTraingle.tp1;
-        vec3 u1=normalsTextureCoOrdinatesTraingle.tp3-normalsTextureCoOrdinatesTraingle.tp2;
+        vec3 u0=np2Intermediate-np1Intermediate;
+        vec3 u1=np3Intermediate-np2Intermediate;
         mat<3,2> E=mat<3,2>({{e0[0],e1[0]},{e0[1],e1[1]},{e0[2],e1[2]}});
         mat<2,2> U=mat<2,2>({{u0[0],u1[0]},{u0[1],u1[1]}});
         mat<3,2> TB;
@@ -100,7 +108,7 @@ int main(){
         VecTriangle3d triangle=VecTriangle3d{vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]}),vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]}),vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]})};
         VecTriangle3d initialTriangle=VecTriangle3d{vec3({nonScaledZVertices[indexTriplet.vertex1Index-1][0],nonScaledZVertices[indexTriplet.vertex1Index-1][1],nonScaledZVertices[indexTriplet.vertex1Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex2Index-1][0],nonScaledZVertices[indexTriplet.vertex2Index-1][1],nonScaledZVertices[indexTriplet.vertex2Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex3Index-1][0],nonScaledZVertices[indexTriplet.vertex3Index-1][1],nonScaledZVertices[indexTriplet.vertex3Index-1][2]})};
         // cout<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<",scaledIllumination:"<<scaledIllumination<<endl;
-        TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_vec_z_buffer_triangle_rasterization(triangle,initialTriangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normalsTextureCoOrdinatesTraingle,normalsImg,colorsImg,specularsImg,normalsTangentSpaceImg,TB,isUdeterminantZero);
+        TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_vec_z_buffer_triangle_rasterization(triangle,initialTriangle,z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normalsTextureCoOrdinatesTraingle,colorsImg,specularsImg,normalsTangentSpaceImg,TB,isUdeterminantZero,normals);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/"+Constants::NAME+".tga");
     return 0;
