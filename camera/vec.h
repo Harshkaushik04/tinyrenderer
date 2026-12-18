@@ -78,6 +78,7 @@ struct mat{
     mat<N,M> cofactor();
     mat<M,N> transpose();
     mat<N,M> inverse();
+    // mat<M,N+1> mat<M,N>::addColumn(vec<M> col);
 };
 
 template<int N>
