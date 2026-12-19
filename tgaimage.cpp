@@ -200,3 +200,7 @@ int TGAImage::height() const {
     return h;
 }
 
+uint8_t TGAImage::findBpp() const {
+    return bpp;
+}
+
