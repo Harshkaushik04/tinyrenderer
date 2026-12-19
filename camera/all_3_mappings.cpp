@@ -59,7 +59,8 @@ int main(){
     for(int i=0;i<len;i++){
         vertices[i]=Camera::vertexPipelineZunchanged(vertices[i],Constants::up,Constants::center,Constants::camera,Constants::WIDTH,Constants::HEIGHT,0,0);
     }
-    vector<vector<float>> z_buffer(Constants::WIDTH,vector<float>(Constants::HEIGHT,0));
+    const float INF=1e6;
+    vector<vector<float>> z_buffer(Constants::WIDTH,vector<float>(Constants::HEIGHT,-INF));
     TGAImage framebuffer(Constants::WIDTH, Constants::HEIGHT, TGAImage::RGB);
     // std::ofstream outFile("/home/harsh/cube/tinyrenderer/logs/"+NAME+".txt");
     for(int i=0;i<triangleInfo.size();i++){

@@ -38,7 +38,8 @@ int main(){
     for(int i=0;i<len;i++){
         vertices[i][2]= (vertices[i][2]-z_mini)*255/(z_maxi-z_mini);
     }
-    vector<vector<float>> z_buffer(WIDTH,vector<float>(HEIGHT,0));
+    const float INF=1e6;
+    vector<vector<float>> z_buffer(WIDTH,vector<float>(HEIGHT,-INF));
     TGAImage framebuffer(WIDTH, HEIGHT, TGAImage::RGB);
     // std::ofstream outFile("/home/harsh/cube/tinyrenderer/logs/"+NAME+".txt");
     for(TriangleVertexIndexes indexTriplet:triangleVertexIndexes){

@@ -2,7 +2,7 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-const float epsilon=1e-5f;
+const float epsilon=1e-6f;
 
 float signedArea(Triangle triangle){
     point p1=triangle.p1;
@@ -29,11 +29,10 @@ void TriangleRasterizationHelper::colorInterpolatedRasterization(Triangle triang
     float y_min=round(min(min(p1.y,p2.y),p3.y));
     float y_max=round(max(max(p1.y,p2.y),p3.y));
     float totalSignedArea=signedArea(triangle);
-    TriangleRasterizationFunctions triangle_rasterization_functions;
     for(int x=x_min;x<=x_max;x++){
         for(int y=y_min;y<=y_max;y++){
-            if(triangle_rasterization_functions.l1(p3.x,p3.y,triangle)*triangle_rasterization_functions.l1(x,y,triangle)<epsilon && triangle_rasterization_functions.l2(p1.x,p1.y,triangle)*triangle_rasterization_functions.l2(x,y,triangle)<epsilon && triangle_rasterization_functions.l3(p2.x,p2.y,triangle)*triangle_rasterization_functions.l3(x,y,triangle)<epsilon) return;
-            else if(triangle_rasterization_functions.l1(p3.x,p3.y,triangle)*triangle_rasterization_functions.l1(x,y,triangle)>=0 && triangle_rasterization_functions.l2(p1.x,p1.y,triangle)*triangle_rasterization_functions.l2(x,y,triangle)>=0 && triangle_rasterization_functions.l3(p2.x,p2.y,triangle)*triangle_rasterization_functions.l3(x,y,triangle)>=0){
+            if(TriangleRasterization::l1(p3.x,p3.y,triangle)*TriangleRasterization::l1(x,y,triangle)<epsilon && TriangleRasterization::l2(p1.x,p1.y,triangle)*TriangleRasterization::l2(x,y,triangle)<epsilon && TriangleRasterization::l3(p2.x,p2.y,triangle)*TriangleRasterization::l3(x,y,triangle)<epsilon) return;
+            else if(TriangleRasterization::l1(p3.x,p3.y,triangle)*TriangleRasterization::l1(x,y,triangle)>=0 && TriangleRasterization::l2(p1.x,p1.y,triangle)*TriangleRasterization::l2(x,y,triangle)>=0 && TriangleRasterization::l3(p2.x,p2.y,triangle)*TriangleRasterization::l3(x,y,triangle)>=0){
                 Triangle pbc{point{(float)x,(float)y},p2,p3};
                 Triangle pca{point{(float)x,(float)y},p3,p1};
                 Triangle pab{point{(float)x,(float)y},p1,p2};
@@ -56,11 +55,10 @@ void TriangleRasterizationHelper::colorInterpolatedWireframeRasterization(Triang
     float y_min=round(min(min(p1.y,p2.y),p3.y));
     float y_max=round(max(max(p1.y,p2.y),p3.y));
     float totalSignedArea=signedArea(triangle);
-    TriangleRasterizationFunctions triangle_rasterization_functions;
     for(int x=x_min;x<=x_max;x++){
         for(int y=y_min;y<=y_max;y++){
-            if(triangle_rasterization_functions.l1(p3.x,p3.y,triangle)*triangle_rasterization_functions.l1(x,y,triangle)<epsilon && triangle_rasterization_functions.l2(p1.x,p1.y,triangle)*triangle_rasterization_functions.l2(x,y,triangle)<epsilon && triangle_rasterization_functions.l3(p2.x,p2.y,triangle)*triangle_rasterization_functions.l3(x,y,triangle)<epsilon) return;
-            else if(triangle_rasterization_functions.l1(p3.x,p3.y,triangle)*triangle_rasterization_functions.l1(x,y,triangle)>=0 && triangle_rasterization_functions.l2(p1.x,p1.y,triangle)*triangle_rasterization_functions.l2(x,y,triangle)>=0 && triangle_rasterization_functions.l3(p2.x,p2.y,triangle)*triangle_rasterization_functions.l3(x,y,triangle)>=0){
+            if(TriangleRasterization::l1(p3.x,p3.y,triangle)*TriangleRasterization::l1(x,y,triangle)<epsilon && TriangleRasterization::l2(p1.x,p1.y,triangle)*TriangleRasterization::l2(x,y,triangle)<epsilon && TriangleRasterization::l3(p2.x,p2.y,triangle)*TriangleRasterization::l3(x,y,triangle)<epsilon) return;
+            else if(TriangleRasterization::l1(p3.x,p3.y,triangle)*TriangleRasterization::l1(x,y,triangle)>=0 && TriangleRasterization::l2(p1.x,p1.y,triangle)*TriangleRasterization::l2(x,y,triangle)>=0 && TriangleRasterization::l3(p2.x,p2.y,triangle)*TriangleRasterization::l3(x,y,triangle)>=0){
                 Triangle pbc{point{(float)x,(float)y},p2,p3};
                 Triangle pca{point{(float)x,(float)y},p3,p1};
                 Triangle pab{point{(float)x,(float)y},p1,p2};

@@ -16,12 +16,18 @@ namespace Constants{
     TGAColor blue    = {255, 128,  64, 255};
     TGAColor yellow  = {  0, 200, 255, 255};
 
-    string NAME="vec_zbuffer_grayscale_head_phong_reflection_tangent_space";
-    string file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head.obj";
-    string normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm.tga";
-    string colors_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_diffuse.tga";
-    string speculars_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_spec.tga";
-    string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm_tangent.tga";
+    // string NAME="vec_zbuffer_grayscale_head_phong_reflection_tangent_space";
+    // string file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head.obj";
+    // string normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm.tga";
+    // string colors_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_diffuse.tga";
+    // string speculars_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_spec.tga";
+    // string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm_tangent.tga";
+    string NAME="vec_zbuffer_diablo_phong_reflection_tangent_space";
+    string file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose.obj";
+    string normals_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_nm.tga";
+    string colors_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_diffuse.tga";
+    string speculars_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_spec.tga";
+    string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_nm_tangent.tga";
     float alpha=0.1;
     float beta=1;
     float gamma=1;
@@ -62,7 +68,8 @@ int main(){
     for(int i=0;i<len;i++){
         vertices[i]=Camera::vertexPipelineZunchanged(vertices[i],Constants::up,Constants::center,Constants::camera,Constants::WIDTH,Constants::HEIGHT,0,0);
     }
-    vector<vector<float>> z_buffer(Constants::WIDTH,vector<float>(Constants::HEIGHT,0));
+    const float INF=1e6;
+    vector<vector<float>> z_buffer(Constants::WIDTH,vector<float>(Constants::HEIGHT,-INF));
     TGAImage framebuffer(Constants::WIDTH, Constants::HEIGHT, TGAImage::RGB);
     // std::ofstream outFile("/home/harsh/cube/tinyrenderer/logs/"+NAME+".txt");
     for(int i=0;i<triangleInfo.size();i++){
