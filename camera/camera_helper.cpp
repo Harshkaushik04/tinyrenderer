@@ -36,7 +36,7 @@ mat<4,4> Camera::makeCameraTransformationMatrix(vec3 eye,vec3 center){
     const float epsilon=1e-6f;
     if(abs(n[0])>epsilon) up=vec3({-(n[1]+n[2])/n[0],1,1});
     else if(abs(n[1])>epsilon) up=vec3({1,-(n[0]+n[2])/n[1],1});
-    else if(abs(n[2]>epsilon)) up=vec3({1,1,-(n[0]+n[1])/n[2]});
+    else if(abs(n[2])>epsilon) up=vec3({1,1,-(n[0]+n[1])/n[2]});
     else up=vec3({1,0,0});
     if(abs(up.modulus())>epsilon) up=up/up.modulus();
     vec3 lIntermediate=up.vectorProduct(n);
@@ -45,7 +45,7 @@ mat<4,4> Camera::makeCameraTransformationMatrix(vec3 eye,vec3 center){
     else l=lIntermediate;
     vec3 mIntermediate=n.vectorProduct(l);
     vec3 m;
-    if(abs(mIntermediate.modulus()>0)) m=mIntermediate/mIntermediate.modulus();
+    if(abs(mIntermediate.modulus())>0) m=mIntermediate/mIntermediate.modulus();
     else m=mIntermediate;
     mat<4,4> mat1=mat<4,4>({{l[0],l[1],l[2],0},{m[0],m[1],m[2],0},{n[0],n[1],n[2],0},{0,0,0,1}});
     mat<4,4> mat2=mat<4,4>({{1,0,0,-center[0]},{0,1,0,-center[1]},{0,0,1,-center[2]},{0,0,0,1}});

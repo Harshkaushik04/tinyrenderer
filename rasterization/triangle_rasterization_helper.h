@@ -83,5 +83,5 @@ namespace TriangleRasterization{
     std::pair<std::vector<vec3>,std::vector<TriangleVertexIndexes>> vecParseObjFileWithoutRescalingVertices(std::string filename,float width,float height);
     Model perPixelPhongReflectionModelvecParseObjFileWithoutRescalingVertices(std::string filename);
     ModelV2 perPixelPhongReflectionModelWithNormalIndexesvecParseObjFileWithoutRescalingVertices(std::string filename);
-    std::vector<std::vector<float>> calculateLightZBuffer(std::vector<vec3>& vertices,std::vector<TriangleInfoV2>& triangleInfoArr, mat<4,4>& globalToLightMatrix,int h,int w);
+    std::vector<std::vector<float>> calculateLightZBuffer(std::vector<vec3>& vertices,std::vector<TriangleInfoV2>& triangleInfoArr, mat<4,4>& globalToLightMatrix,int w,int h);
 };

@@ -1201,9 +1201,21 @@ ModelV2 TriangleRasterization::perPixelPhongReflectionModelWithNormalIndexesvecP
 
 
 vector<vector<float>> TriangleRasterization::calculateLightZBuffer(std::vector<vec3>& vertices,vector<TriangleInfoV2>& triangleInfoArr, 
-    mat<4,4>& globalToLightMatrix,int h,int w){
+    mat<4,4>& globalToLightMatrix,int w,int h){
     float INF=1e6;
     vector<vector<float>> lightZBuffer(w+1,vector<float>(h+1,-INF));
+    vector<vec3> verticesLightCoOrdinates(vertices.size(),vec3());
+    // vec3 lightSourceLocation;
+    // for(int i=1;i<INF;i++){
+    //     lightSourceLocation=(vec3({0,0,0})-lightSourceVec)*i;
+    //     if(lightSourceLocation[0]>1 && lightSourceLocation[1]>1 && lightSourceLocation[2]>1) break;
+    // }
+    for(int i=0;i<vertices.size();i++){
+        vec4 verctices_i_intermediate=globalToLightMatrix*vec4({vertices[i][0],vertices[i][1],vertices[i][2],1});  
+        verticesLightCoOrdinates[i]=vec3({verctices_i_intermediate[0]/verctices_i_intermediate[3],verctices_i_intermediate[1]/verctices_i_intermediate[3],verctices_i_intermediate[2]/verctices_i_intermediate[3]});
+
+        // verticesLightCoOrdinates[i]=Camera::vertexPipelineForLightZunchanged(vertices[i],center,lightSourceLocation,w,h,x1,y1);
+    }
     int i=0;
     for(TriangleInfoV2& triangleInfo:triangleInfoArr){
         std::cout << "\rCountdown:(calculateLightZBuffer) " << i <<"/"<<triangleInfoArr.size()<< "\033[K" << std::flush;
@@ -1211,18 +1223,6 @@ vector<vector<float>> TriangleRasterization::calculateLightZBuffer(std::vector<v
         int vertex1Index=triangleInfo.vertex1Index;
         int vertex2Index=triangleInfo.vertex2Index;
         int vertex3Index=triangleInfo.vertex3Index;
-        vector<vec3> verticesLightCoOrdinates(vertices.size(),vec3());
-        // vec3 lightSourceLocation;
-        // for(int i=1;i<INF;i++){
-        //     lightSourceLocation=(vec3({0,0,0})-lightSourceVec)*i;
-        //     if(lightSourceLocation[0]>1 && lightSourceLocation[1]>1 && lightSourceLocation[2]>1) break;
-        // }
-        for(int i=0;i<vertices.size();i++){
-            vec4 verctices_i_intermediate=globalToLightMatrix*vec4({vertices[i][0],vertices[i][1],vertices[i][2],1});  
-            verticesLightCoOrdinates[i]=vec3({verctices_i_intermediate[0]/verctices_i_intermediate[3],verctices_i_intermediate[1]/verctices_i_intermediate[3],verctices_i_intermediate[2]/verctices_i_intermediate[3]});
-
-            // verticesLightCoOrdinates[i]=Camera::vertexPipelineForLightZunchanged(vertices[i],center,lightSourceLocation,w,h,x1,y1);
-        }
         vec3 p1=verticesLightCoOrdinates[vertex1Index-1];
         vec3 p2=verticesLightCoOrdinates[vertex2Index-1];
         vec3 p3=verticesLightCoOrdinates[vertex3Index-1];

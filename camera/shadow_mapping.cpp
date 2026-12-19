@@ -116,6 +116,9 @@ int main(){
         vec3 p1=vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]});
         vec3 p2=vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]});
         vec3 p3=vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]});
+        vec3 nonScaledp1=vec3({nonScaledZVertices[indexTriplet.vertex1Index-1][0],nonScaledZVertices[indexTriplet.vertex1Index-1][1],nonScaledZVertices[indexTriplet.vertex1Index-1][2]});
+        vec3 nonScaledp2=vec3({nonScaledZVertices[indexTriplet.vertex2Index-1][0],nonScaledZVertices[indexTriplet.vertex2Index-1][1],nonScaledZVertices[indexTriplet.vertex2Index-1][2]});
+        vec3 nonScaledp3=vec3({nonScaledZVertices[indexTriplet.vertex3Index-1][0],nonScaledZVertices[indexTriplet.vertex3Index-1][1],nonScaledZVertices[indexTriplet.vertex3Index-1][2]});
         vec3 vnp1=vnArr[indexTriplet.vn1Index-1];
         vec3 vnp2=vnArr[indexTriplet.vn2Index-1];
         vec3 vnp3=vnArr[indexTriplet.vn3Index-1];
@@ -125,8 +128,8 @@ int main(){
             .normal3=vnp3
         };
         // calculation of t and b vectors
-        vec3 e0=p2-p1;
-        vec3 e1=p3-p2;
+        vec3 e0=nonScaledp2-nonScaledp1;
+        vec3 e1=nonScaledp3-nonScaledp2;
         vec3 u0=np2Intermediate-np1Intermediate;
         vec3 u1=np3Intermediate-np2Intermediate;
         mat<3,2> E=mat<3,2>({{e0[0],e1[0]},{e0[1],e1[1]},{e0[2],e1[2]}});
