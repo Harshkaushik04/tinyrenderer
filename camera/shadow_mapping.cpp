@@ -83,7 +83,7 @@ int main(){
     // }
     mat<4,4> globalToCameraMatrix=Camera::makeViewPortTransformationZUnchangedMatrix(Constants::WIDTH,Constants::HEIGHT,Constants::x1,Constants::y1)*Camera::makePerspectiveProjectionMatrix(Constants::camera,Constants::center)*Camera::makeCameraTransformationMatrix(Constants::camera,Constants::center,Constants::up);
     mat<4,4> cameraToGlobalMatrix=globalToCameraMatrix.inverse();
-    mat<4,4> globalToLightMatrix=Camera::makeViewPortTransformationZUnchangedMatrix(Constants::WIDTH,Constants::HEIGHT,Constants::x1,Constants::y1)*Camera::makePerspectiveProjectionMatrix(Constants::lightSourceLocation,Constants::center)*Camera::makeCameraTransformationMatrix(Constants::lightSourceLocation,Constants::center,Constants::up);
+    mat<4,4> globalToLightMatrix=Camera::makeViewPortTransformationZUnchangedMatrix(Constants::WIDTH,Constants::HEIGHT,Constants::x1,Constants::y1)*Camera::makeCameraTransformationMatrix(Constants::lightSourceLocation,Constants::center,Constants::up);
     lightZBuffer=TriangleRasterization::calculateLightZBuffer(vertices,triangleInfo,globalToLightMatrix,Constants::WIDTH,Constants::HEIGHT);
     // lightZBufferImg.write_tga_file("/home/harsh/cube/tinyrenderer/testing/lightZBuffer.tga");
     for(int i=0;i<len;i++){
