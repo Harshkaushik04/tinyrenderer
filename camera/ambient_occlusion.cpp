@@ -33,7 +33,7 @@ namespace Constants{
     // string colors_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_diffuse.tga";
     // string speculars_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_spec.tga";
     // string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm_tangent.tga";
-    string NAME="vec_zbuffer_diablo_phong_reflection_ambient_occlusion_100_new";
+    string NAME="vec_zbuffer_diablo_phong_reflection_ambient_occlusion_100_full_sphere";
     string file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose.obj";
     string normals_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_nm.tga";
     string colors_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_diffuse.tga";
@@ -63,7 +63,7 @@ int main(){
     if(Constants::calculateTime) total_start=std::chrono::steady_clock::now();;
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_real_distribution<float> dist(0,1);
+    std::uniform_real_distribution<float> dist(-1,1);
     std::uniform_real_distribution<float> dist2(0,2*M_PI);
     vector<vec3> lightSourceLocations;
     for(int i=0;i<Constants::numLightSourcesAmbientOcclusion;i++){
