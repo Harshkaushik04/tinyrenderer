@@ -24,6 +24,8 @@ struct Triangle3d{
     point3d p1;
     point3d p2;
     point3d p3;
+    Triangle3d(point3d p1,point3d p2,point3d p3): p1(p1),p2(p2),p3(p3){};
+    Triangle3d(vec3 p1,vec3 p2,vec3 p3);
 };
 
 struct VecTriangle3d{

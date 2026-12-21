@@ -111,3 +111,9 @@ vec3 VecTriangle3d::normalUnitVector(){ // CCW triangles in .obj
 vec3 VecTriangle3d::centroid(){
     return(this->p1+this->p2+this->p3)/3;
 }
+
+Triangle3d::Triangle3d(vec3 p1,vec3 p2,vec3 p3){
+    this->p1=point3d({p1[0],p1[1],p1[2]});
+    this->p2=point3d({p2[0],p2[1],p2[2]});
+    this->p3=point3d({p3[0],p3[1],p3[2]});
+}

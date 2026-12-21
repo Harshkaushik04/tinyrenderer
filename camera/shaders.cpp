@@ -15,6 +15,15 @@ float PhongReflectionModel::specularTerm(vec3 v,vec3 n,vec3 lightSourceVec,int e
     return ans;
 }
 
+float PhongReflectionModel::specularTerm(vec3 v,vec3 n,vec3 lightSourceLocation,vec3 point,int exponent){
+    vec3 lightSourceVec=point-lightSourceLocation;
+    vec3 r=lightSourceVec-n*2*n.dotProduct(lightSourceVec);
+    float ans=pow(r.dotProduct(v)/(r.modulus()*v.modulus()),exponent);
+    if(ans<0) return 0;
+    return ans;
+}
+
+
 float PhongReflectionModel::phongReflectionCalculator(float alpha,float beta,float gamma,vec3 lightSourceVec,vec3 camera,VecTriangle3d triangle){
     vec3 v=camera-triangle.centroid();
     vec3 n=triangle.normalUnitVector();
