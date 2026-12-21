@@ -8,6 +8,15 @@
 #define breakpoint() __asm__ volatile("int3")
 using namespace std;
 
+struct PairHash {
+    std::size_t operator()(const std::pair<int, int>& p) const noexcept {
+        std::size_t h1 = std::hash<int>{}(p.first);
+        std::size_t h2 = std::hash<int>{}(p.second);
+        // Combine hashes (boost::hash_combine formula)
+        return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+    }
+};
+
 namespace Constants{
     const int WIDTH=1024;
     const int HEIGHT=1024;
@@ -24,7 +33,7 @@ namespace Constants{
     // string colors_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_diffuse.tga";
     // string speculars_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_spec.tga";
     // string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm_tangent.tga";
-    string NAME="vec_zbuffer_diablo_phong_reflection_ambient_occlusion_1000";
+    string NAME="vec_zbuffer_diablo_phong_reflection_ambient_occlusion_100_new";
     string file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose.obj";
     string normals_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_nm.tga";
     string colors_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_diffuse.tga";
@@ -42,7 +51,7 @@ namespace Constants{
     float shadowZBufferBias=0.01;
     int x1=0;
     int y1=0;
-    int numLightSourcesAmbientOcclusion=1000;
+    int numLightSourcesAmbientOcclusion=100;
     float epsilon=1e-8;
     bool calculateTime=true;
 }
@@ -89,7 +98,6 @@ int main(){
     // float z_mini=MAXFLOAT;
     // breakpoint();
     const float INF=1e6;
-    vector<vector<float>> lightZBuffer(Constants::WIDTH+1,vector<float>(Constants::HEIGHT+1,-INF));
     // TGAImage lightZBufferImg(Constants::WIDTH,Constants::HEIGHT,4);
     // for(int i=0;i<Constants::WIDTH;i++){
     //     for(int j=0;j<Constants::HEIGHT;j++){
@@ -152,11 +160,12 @@ int main(){
     std::chrono::_V2::steady_clock::time_point end;
     std::chrono::__enable_if_is_duration<std::chrono::microseconds> duration;
     vector<vector<float>> occlusions(Constants::WIDTH+1,vector<float>(Constants::HEIGHT+1,0));
+    #pragma omp parallel for
     for(int i=0;i<Constants::numLightSourcesAmbientOcclusion;i++){
         std::cout << "\rCountdown(numLightSources one): " << i <<"/"<<Constants::numLightSourcesAmbientOcclusion<< "\033[K" << std::flush;
         if(Constants::calculateTime) start = std::chrono::steady_clock::now();
         vector<vec3> lightVertices(vertices.size());
-        lightZBuffer=vector<vector<float>>(Constants::WIDTH+1,vector<float>(Constants::HEIGHT+1,-INF));
+        vector<vector<float>> lightZBuffer(Constants::WIDTH+1,vector<float>(Constants::HEIGHT+1,-INF));
         for(int j=0;j<vertices.size();j++){
             vec4 v=globalToLightMatrices[i]*vec4({nonScaledZVertices[j][0],nonScaledZVertices[j][1],nonScaledZVertices[j][2],1});
             lightVertices[j]=vec3({v[0]/v[3],v[1]/v[3],v[2]/v[3]});
@@ -203,6 +212,7 @@ int main(){
             cout<<"lightZBufferCalculation:"<<duration.count()<<"ms"<<endl;
         }
         if(Constants::calculateTime) start = std::chrono::steady_clock::now();
+        unordered_set<pair<int,int>,PairHash> mpp;
         // #pragma omp parallel for
         for(int j=0;j<triangleInfo.size();j++){
             vec3 p1=vertices[triangleInfo[j].vertex1Index-1];
@@ -224,6 +234,7 @@ int main(){
             float y_max=max(p1[1],max(p2[1],p3[1]));
             for(int x=max(0,(int)x_min);x<=min(Constants::WIDTH,(int)x_max);x++){
                 for(int y=max(0,(int)y_min);y<=min(Constants::HEIGHT,(int)y_max);y++){
+                    if(mpp.find(pair<int,int>{x,y})!=mpp.end()) continue;
                     VecTriangle3d pbc{vec3({(float)x,(float)y,0}),p2,p3};
                     VecTriangle3d pca{vec3({(float)x,(float)y,0}),p3,p1};
                     VecTriangle3d pab{vec3({(float)x,(float)y,0}),p1,p2};
@@ -240,7 +251,11 @@ int main(){
                     // float effectiveNonScaledY=(nonScaledY+1)*Constants::HEIGHT/2;
                     if(z>=z_buffer[x][y]){
                         if(TriangleRasterization::l1(p3[0],p3[1],triangle2d)*TriangleRasterization::l1(x,y,triangle2d)>=0 && TriangleRasterization::l2(p1[0],p1[1],triangle2d)*TriangleRasterization::l2(x,y,triangle2d)>=0 && TriangleRasterization::l3(p2[0],p2[1],triangle2d)*TriangleRasterization::l3(x,y,triangle2d)>=0){
-                            if(lightZ+Constants::shadowZBufferBias>=lightZBuffer[lightX][lightY]) occlusions[x][y]+=(float)(1/(float)Constants::numLightSourcesAmbientOcclusion);
+                            if(lightZ+Constants::shadowZBufferBias>=lightZBuffer[lightX][lightY]){
+                                #pragma omp atomic
+                                occlusions[x][y]+=(float)(1/(float)Constants::numLightSourcesAmbientOcclusion);
+                                mpp.insert(pair<int,int>{x,y});
+                            }
                         }   
                     }
                 }
@@ -267,7 +282,7 @@ int main(){
         vec3 np1Intermediate=vtArr[indexTriplet.vt1Index-1];
         vec3 np2Intermediate=vtArr[indexTriplet.vt2Index-1];
         vec3 np3Intermediate=vtArr[indexTriplet.vt3Index-1];
-        // normals,colors,speculars,tangent space normals img have same width,height as 1024 
+        // normals,colors,tangent space normals img have same width,height as 1024 
         TextureCoOrdinatesTraingle normalsTextureCoOrdinatesTraingle={
         .tp1=vec3({np1Intermediate[0]*colorsImg.width(),(1-np1Intermediate[1])*colorsImg.height(),np1Intermediate[2]}),
         .tp2=vec3({np2Intermediate[0]*colorsImg.width(),(1-np2Intermediate[1])*colorsImg.height(),np2Intermediate[2]}),
