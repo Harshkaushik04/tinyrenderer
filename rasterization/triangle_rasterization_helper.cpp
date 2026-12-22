@@ -740,8 +740,8 @@ void TriangleRasterization::ambient_occlusion_display_triangle_rasterization(Vec
 
 void TriangleRasterization::ambient_occlusion_with_normals_triangle_rasterization(VecTriangle3d& triangle,VecTriangle3d& initialTriangle,
     std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,
-    PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle
-    ,TGAImage& specularImg,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<float>>& occulusions,
+    PhongReflectionModel::PhongReflectionModelParams& reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle
+    ,TGAImage& specularImg,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<std::vector<float>>>& occulusions,
     vector<vector<vec3>>& actualNormals,vector<vec3>& lightSourceLocations){
     float alpha=reflectionParams.alpha;
     float beta=reflectionParams.beta;
@@ -816,12 +816,14 @@ void TriangleRasterization::ambient_occlusion_with_normals_triangle_rasterizatio
                     // float xFinal=pointFinal[0];
                     // float yFinal=pointFinal[1];
                     // float zFinal=pointFinal[2];
-                    float shadow=occulusions[x][y];
                     float illumination=0;
-                    for(vec3 lightSourceLocation1:lightSourceLocations){
+                    for(int i=0;i<lightSourceLocations.size();i++){
+                        vec3 lightSourceLocation1=lightSourceLocations[i];
+                        float shadow=occulusions[x][y][i];
                         illumination+=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,shadow,lightSourceLocation1,camera,actualNormal,pixelPoint,specularTerm);
                     }
                     illumination=illumination/(float)lightSourceLocations.size();
+                    // illumination=clamp(illumination*2,0.0f,1.0f);
                     TGAColor color={(uint8_t)(illumination*255),(uint8_t)(illumination*255),(uint8_t)(illumination*255),255};
                     z_buffer[round(x)][round(y)]=z;
                     framebuffer.set(x,y,color);

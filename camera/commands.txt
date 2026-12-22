@@ -8,3 +8,4 @@ g++ -g -O0 camera/all_3_mappings.cpp camera/shaders.cpp camera/camera_helper.cpp
 g++ -g -O0 camera/tangent_space.cpp camera/shaders.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head
 g++ -g -O0 camera/shadow_mapping.cpp camera/shaders.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head
 g++ -g -O0 camera/ambient_occlusion.cpp camera/shaders.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head
+g++ -g -O0 -fopenmp camera/ambient_occlusion_with_normals.cpp camera/shaders.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head

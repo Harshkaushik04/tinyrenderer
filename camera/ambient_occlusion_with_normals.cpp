@@ -48,7 +48,7 @@ namespace Constants{
     vec3 camera=vec3({-1,0,2});
     vec3 up=vec3({0,1,0});
     vec3 center=vec3({0,0,0});
-    float shadowZBufferBias=0.01;
+    float shadowZBufferBias=0.004;
     int x1=0;
     int y1=0;
     int numLightSourcesAmbientOcclusion=100;
@@ -204,7 +204,7 @@ int main(){
     std::chrono::_V2::steady_clock::time_point start;
     std::chrono::_V2::steady_clock::time_point end;
     std::chrono::__enable_if_is_duration<std::chrono::microseconds> duration;
-    vector<vector<float>> occlusions(Constants::WIDTH+1,vector<float>(Constants::HEIGHT+1,0));
+    vector<vector<vector<float>>> occlusions(Constants::WIDTH+1,vector<vector<float>>(Constants::HEIGHT+1,vector<float>(Constants::numLightSourcesAmbientOcclusion,0)));
     #pragma omp parallel for
     for(int i=0;i<Constants::numLightSourcesAmbientOcclusion;i++){
         std::cout << "\rCountdown(numLightSources one): " << i <<"/"<<Constants::numLightSourcesAmbientOcclusion<< "\033[K" << std::flush;
@@ -297,8 +297,7 @@ int main(){
                     if(z>=z_buffer[x][y]){
                         if(TriangleRasterization::l1(p3[0],p3[1],triangle2d)*TriangleRasterization::l1(x,y,triangle2d)>=0 && TriangleRasterization::l2(p1[0],p1[1],triangle2d)*TriangleRasterization::l2(x,y,triangle2d)>=0 && TriangleRasterization::l3(p2[0],p2[1],triangle2d)*TriangleRasterization::l3(x,y,triangle2d)>=0){
                             if(lightZ+Constants::shadowZBufferBias>=lightZBuffer[lightX][lightY]){
-                                #pragma omp atomic
-                                occlusions[x][y]+=(float)(1/(float)Constants::numLightSourcesAmbientOcclusion);
+                                occlusions[x][y][i]=1;
                                 mpp.insert(pair<int,int>{x,y});
                             }
                         }   
