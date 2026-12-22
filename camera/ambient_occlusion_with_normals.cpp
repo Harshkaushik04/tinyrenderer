@@ -10,13 +10,17 @@ using namespace std;
 
 struct PairHash {
     std::size_t operator()(const std::pair<int, int>& p) const noexcept {
-        std::size_t h1 = std::hash<int>{}(p.first);
-        std::size_t h2 = std::hash<int>{}(p.second);
-        // Combine hashes (boost::hash_combine formula)
-        return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+        std::uint64_t k = (static_cast<std::uint64_t>(static_cast<std::uint32_t>(p.first)) << 32)
+                        | static_cast<std::uint32_t>(p.second);
+        // Optional splitmix64 mix (good against clustering / anti-hash tests)
+        k ^= k >> 30;
+        k *= 0xbf58476d1ce4e5b9ULL;
+        k ^= k >> 27;
+        k *= 0x94d049bb133111ebULL;
+        k ^= k >> 31;
+        return static_cast<std::size_t>(k);
     }
 };
-
 namespace Constants{
     const int WIDTH=1024;
     const int HEIGHT=1024;

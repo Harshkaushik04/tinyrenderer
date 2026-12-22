@@ -10,11 +10,19 @@ using namespace std;
 
 struct PairHash {
     std::size_t operator()(const std::pair<int, int>& p) const noexcept {
-        std::size_t h1 = std::hash<int>{}(p.first);
-        std::size_t h2 = std::hash<int>{}(p.second);
-        // Combine hashes (boost::hash_combine formula)
-        return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+        std::uint64_t k = (static_cast<std::uint64_t>(static_cast<std::uint32_t>(p.first)) << 32)
+                        | static_cast<std::uint32_t>(p.second);
+        // Optional splitmix64 mix (good against clustering / anti-hash tests)
+        k ^= k >> 30;
+        k *= 0xbf58476d1ce4e5b9ULL;
+        k ^= k >> 27;
+        k *= 0x94d049bb133111ebULL;
+        k ^= k >> 31;
+        return static_cast<std::size_t>(k);
     }
+};
+enum SSAO_ALGO{
+    CubeRoot,linear
 };
 
 namespace Constants{
@@ -33,7 +41,7 @@ namespace Constants{
     // string colors_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_diffuse.tga";
     // string speculars_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_spec.tga";
     // string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm_tangent.tga";
-    string NAME="vec_zbuffer_diablo_ssao_128>0_actual";
+    string NAME="vec_zbuffer_diablo_ssao_128_r_0.1";
     string file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose.obj";
     string normals_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_nm.tga";
     string colors_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_diffuse.tga";
@@ -55,6 +63,7 @@ namespace Constants{
     bool calculateTime=true;
     float baseR=0.1;
     int numSamplesSSAO=128;
+    SSAO_ALGO algo=SSAO_ALGO::CubeRoot;
 }
 
 int main(){
@@ -214,12 +223,22 @@ int main(){
                         int num_pass=0;
                         for(int i=0;i<Constants::numSamplesSSAO;i++){
                             do{
-                                u=dist(gen);
-                                phi=dist2(gen);
-                                R=Constants::baseR*dist3(gen);
-                                x1=x+R*sqrt(1-u*u)*cos(phi);
-                                y1=y+R*u;
-                                z1=z+R*sqrt(1-u*u)*sin(phi);
+                                if(Constants::algo==SSAO_ALGO::CubeRoot){
+                                    u=dist(gen);
+                                    phi=dist2(gen);
+                                    R=Constants::baseR*pow(dist3(gen),1/3);
+                                    x1=x+R*sqrt(1-u*u)*cos(phi);
+                                    y1=y+R*u;
+                                    z1=z+R*sqrt(1-u*u)*sin(phi);
+                                }
+                                else if(Constants::algo==SSAO_ALGO::linear){
+                                    u=dist(gen);
+                                    phi=dist2(gen);
+                                    R=Constants::baseR*dist3(gen);
+                                    x1=x+R*sqrt(1-u*u)*cos(phi);
+                                    y1=y+R*u;
+                                    z1=z+R*sqrt(1-u*u)*sin(phi);
+                                }
                             }while(vec3({x1-x,y1-y,z1-z}).dotProduct(actualNormals[x][y])<=0);
                             if(z_buffer[x1][y1]<=z1) num_pass++;
                         }        
@@ -264,7 +283,7 @@ int main(){
         VecTriangle3d triangle=VecTriangle3d{vec3({vertices[indexTriplet.vertex1Index-1][0],vertices[indexTriplet.vertex1Index-1][1],vertices[indexTriplet.vertex1Index-1][2]}),vec3({vertices[indexTriplet.vertex2Index-1][0],vertices[indexTriplet.vertex2Index-1][1],vertices[indexTriplet.vertex2Index-1][2]}),vec3({vertices[indexTriplet.vertex3Index-1][0],vertices[indexTriplet.vertex3Index-1][1],vertices[indexTriplet.vertex3Index-1][2]})};
         VecTriangle3d initialTriangle=VecTriangle3d{vec3({nonScaledZVertices[indexTriplet.vertex1Index-1][0],nonScaledZVertices[indexTriplet.vertex1Index-1][1],nonScaledZVertices[indexTriplet.vertex1Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex2Index-1][0],nonScaledZVertices[indexTriplet.vertex2Index-1][1],nonScaledZVertices[indexTriplet.vertex2Index-1][2]}),vec3({nonScaledZVertices[indexTriplet.vertex3Index-1][0],nonScaledZVertices[indexTriplet.vertex3Index-1][1],nonScaledZVertices[indexTriplet.vertex3Index-1][2]})};
         // cout<<vertices[indexTriplet.vertex1Index-1]<<","<<vertices[indexTriplet.vertex2Index-1]<<","<<vertices[indexTriplet.vertex3Index-1]<<",scaledIllumination:"<<scaledIllumination<<endl;
-        TriangleRasterization::SSAO_triangle_rasterization(triangle,initialTriangle,new_z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normalsTextureCoOrdinatesTraingle,specularsImg,cameraToGlobalMatrix,occlusions,actualNormals);
+        TriangleRasterization::SSAO_triangle_rasterization(triangle,initialTriangle,new_z_buffer,framebuffer,Constants::WIDTH,Constants::HEIGHT,reflectionParams,normalsTextureCoOrdinatesTraingle,cameraToGlobalMatrix,occlusions,actualNormals);
     }
     framebuffer.write_tga_file("/home/harsh/cube/tinyrenderer/rasterization_output/"+Constants::NAME+".tga");
     if(Constants::calculateTime) total_end=std::chrono::steady_clock::now();

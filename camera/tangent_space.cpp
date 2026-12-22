@@ -73,6 +73,7 @@ int main(){
     TGAImage framebuffer(Constants::WIDTH, Constants::HEIGHT, TGAImage::RGB);
     // std::ofstream outFile("/home/harsh/cube/tinyrenderer/logs/"+NAME+".txt");
     for(int i=0;i<triangleInfo.size();i++){
+        std::cout << "\rCountdown(rasterization of each triangle): " << i <<"/"<<triangleInfo.size()<< "\033[K" << std::flush;
         TriangleInfoV2 indexTriplet=triangleInfo[i];
         PhongReflectionModel::PhongReflectionModelParams reflectionParams={
             .alpha=Constants::alpha,
