@@ -1,0 +1,2 @@
+g++ -g -O0 -fopenmp toon_shading/ssao_basic.cpp camera/shaders.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head
+g++ -g -O0 -fopenmp toon_shading/tangent_space_basic.cpp camera/shaders.cpp camera/camera_helper.cpp rasterization/triangle_rasterization_helper.cpp triangleHelpers.cpp tgaimage.cpp -o outputs/rotated_head
