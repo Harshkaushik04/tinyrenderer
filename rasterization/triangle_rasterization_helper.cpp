@@ -479,7 +479,7 @@ void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_vec_z
     VecTriangle3d initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,
     PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle textureCoOrdinatesTraingle,
     TGAImage& colorsImg,TGAImage& specularsImg,TGAImage& normalsTangentSpaceImg,mat<3,2> TB,
-    bool isUdeterminantZero,Normals normals){
+    bool isUdeterminantZero,Normals normals,Color selectedColor,bool toonShading){
     float alpha=reflectionParams.alpha;
     float beta=reflectionParams.beta;
     vec3 lightSourceVec=reflectionParams.lightSourceVec;
@@ -546,7 +546,18 @@ void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_vec_z
                     else actualNormal=TBN*normalTangentSpace;
                     vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
                     float illumination=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,lightSourceVec,camera,actualNormal,pixelPoint,specularTerm);
-                    TGAColor color={(uint8_t)(initialColor.bgra[0]*illumination),(uint8_t)(initialColor.bgra[1]*illumination),(uint8_t)(initialColor.bgra[2]*illumination),255};
+                    illumination=clamp(illumination,0.0f,1.0f);
+                    TGAColor color;
+                    if(toonShading){
+                        if(illumination>0.75f) illumination=1;
+                        else if(illumination>0.5f) illumination=0.75f;
+                        else if(illumination>0.25f) illumination=0.5f;
+                        else illumination=0.25f;
+                    }
+                    color={(uint8_t)(initialColor.bgra[0]*illumination),(uint8_t)(initialColor.bgra[1]*illumination),(uint8_t)(initialColor.bgra[2]*illumination),255};
+                    if(selectedColor==Color::WHITE) color={(uint8_t)(illumination*255),(uint8_t)(illumination*255),(uint8_t)(illumination*255),255};
+                    else if(selectedColor==Color::BURNT_ORANGE) color={(uint8_t)(0.18f*illumination*255),(uint8_t)(0.4275f*illumination*255),(uint8_t)(illumination*255),255};
+                    else if(selectedColor==Color::YELLOW) color={0,(uint8_t)(illumination*255),(uint8_t)(illumination*255),255};
                     z_buffer[round(x)][round(y)]=z;
                     framebuffer.set(x,y,color);
                 }
@@ -560,7 +571,7 @@ void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_shado
     PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle,
     TGAImage& colorsImg,TGAImage& specularsImg,TGAImage& normalsTangentSpaceImg,mat<3,2> TB,bool isUdeterminantZero,
     Normals& normals,std::vector<std::vector<float>>& lightZBuffer,float shadowZBufferBias,mat<4,4>& cameraToGlobalMatrix,
-    mat<4,4>& globalToLightMatrix){
+    mat<4,4>& globalToLightMatrix,Color selectedColor){
     float alpha=reflectionParams.alpha;
     float beta=reflectionParams.beta;
     vec3 lightSourceVec=reflectionParams.lightSourceVec;
@@ -582,7 +593,6 @@ void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_shado
     float totalSignedArea=signedArea(triangle2d);
     float shadow=1;
     if(abs(totalSignedArea)<epsilon) return;
-
     for(int x=x_min;x<=x_max;x++){
         if(x<=-0.5 || x>=width-0.5){
             // cout<<"hello:"<<x<<endl;
@@ -639,7 +649,15 @@ void TriangleRasterization::per_pixel_phong_reflection_model_tangent_space_shado
                     if(lightZBuffer[round(xFinal)][round(yFinal)]>zFinal+shadowZBufferBias) shadow=0;
                     else shadow=1;
                     float illumination=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,shadow,lightSourceVec,camera,actualNormal,pixelPoint,specularTerm);
+                    illumination=clamp(illumination,0.0f,1.0f);
                     TGAColor color={(uint8_t)(initialColor.bgra[0]*illumination),(uint8_t)(initialColor.bgra[1]*illumination),(uint8_t)(initialColor.bgra[2]*illumination),255};
+                    if(selectedColor==Color::YELLOW){
+                        color={(uint8_t)(0),(uint8_t)(illumination*255),(uint8_t)(illumination*255),255};
+                    }
+                    else if(selectedColor==Color::WHITE){
+                        color={(uint8_t)(illumination*255),(uint8_t)(illumination*255),(uint8_t)(illumination*255),255};
+                    }
+                    else if(selectedColor==Color::BURNT_ORANGE) color={(uint8_t)(0.18f*illumination*255),(uint8_t)(0.4275f*illumination*255),(uint8_t)(illumination*255),255};
                     z_buffer[round(x)][round(y)]=z;
                     framebuffer.set(x,y,color);
                 }
@@ -799,8 +817,8 @@ void TriangleRasterization::ambient_occlusion_with_normals_triangle_rasterizatio
 void TriangleRasterization::SSAO_triangle_rasterization(VecTriangle3d& triangle,VecTriangle3d& initialTriangle,
     std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,
     PhongReflectionModel::PhongReflectionModelParams& reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle
-    ,TGAImage& specularImg,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<float>>& occulusions,
-    vector<vector<vec3>>& actualNormals){
+    ,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<float>>& occulusions,
+    vector<vector<vec3>>& actualNormals,Color selectedColor,bool toonShading,const unordered_set<pair<int,int>,PairHash>& outlinePoints){
     vec3 lightSourceVec=reflectionParams.lightSourceVec;
     vec3 camera=reflectionParams.camera;
     vec3 p1=triangle.p1;
@@ -837,21 +855,32 @@ void TriangleRasterization::SSAO_triangle_rasterization(VecTriangle3d& triangle,
             vec3 textureCoOrdinates=tp1*alphaPointTriangle+tp2*betaPointTriangle+tp3*gammaPointTriangle;
             if(z_buffer[x][y]<z){
                 if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)>=0 && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)>=0 && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)>=0){
-                    vec3 actualNormal=actualNormals[x][y];
-                    vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
-                    vec4 pointIntermediate1=cameraToGlobalMatrix*vec4({(float)x,(float)y,(float)z,1});
-                    vec3 pointIntermediateActual=vec3({pointIntermediate1[0]/pointIntermediate1[3],pointIntermediate1[1]/pointIntermediate1[3],pointIntermediate1[2]/pointIntermediate1[3]});
-                    float shadow=occulusions[x][y];
-                    TGAColor color={(uint8_t)(shadow*255),(uint8_t)(shadow*255),(uint8_t)(shadow*255),255};
-                    z_buffer[round(x)][round(y)]=z;
-                    framebuffer.set(x,y,color);
+                    if(outlinePoints.find(pair<int,int>{x,y})==outlinePoints.end()){
+                        vec3 actualNormal=actualNormals[x][y];
+                        vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
+                        vec4 pointIntermediate1=cameraToGlobalMatrix*vec4({(float)x,(float)y,(float)z,1});
+                        vec3 pointIntermediateActual=vec3({pointIntermediate1[0]/pointIntermediate1[3],pointIntermediate1[1]/pointIntermediate1[3],pointIntermediate1[2]/pointIntermediate1[3]});
+                        float shadow=occulusions[x][y];
+                        if(toonShading){
+                            if(shadow>0.75f) shadow=1;
+                            else if(shadow>0.5f) shadow=0.75f;
+                            else if(shadow>0.25f) shadow=0.5f;
+                            else shadow=0.25f;
+                        }
+                        TGAColor color;
+                        if(selectedColor==Color::WHITE || selectedColor==Color::DEFAULT) color={(uint8_t)(shadow*255),(uint8_t)(shadow*255),(uint8_t)(shadow*255),255};
+                        if(selectedColor==Color::YELLOW){
+                            color={0,(uint8_t)(shadow*255),(uint8_t)(shadow*255),255};
+                        }
+                        else if(selectedColor==Color::BURNT_ORANGE) color={(uint8_t)(0.18f*shadow*255),(uint8_t)(0.4275f*shadow*255),(uint8_t)(shadow*255),255};
+                        z_buffer[round(x)][round(y)]=z;
+                        framebuffer.set(x,y,color);
+                    }
                 }
             }
         }
     }
 }
-
-
 
 pair<vector<point3d>,vector<TriangleVertexIndexes>> TriangleRasterization::parseObjFile(string filename,float width,float height){
     ifstream file(filename);
@@ -1280,7 +1309,7 @@ ModelV2 TriangleRasterization::perPixelPhongReflectionModelWithNormalIndexesvecP
             y=stof(yS);
             z=stof(zS);
             vertices.push_back(vec3({x,y,z}));
-            cout<<x<<","<<y<<","<<z<<endl;
+            // cout<<x<<","<<y<<","<<z<<endl;
         }
         else if(line[0]=='f'){
             int i=2;
@@ -1348,7 +1377,7 @@ ModelV2 TriangleRasterization::perPixelPhongReflectionModelWithNormalIndexesvecP
             vt1Index=stoi(vt1IndexS);
             vt2Index=stoi(vt2IndexS);
             vt3Index=stoi(vt3IndexS);
-            cout<<"hello"<<endl;
+            // cout<<"hello"<<endl;
             triangleInfo.push_back(TriangleInfoV2{v1Index,v2Index,v3Index,vt1Index,vt2Index,vt3Index,n1Index,n2Index,n3Index});
         }
         else if(line[0]=='v' && line[1]=='n'){
@@ -1374,7 +1403,7 @@ ModelV2 TriangleRasterization::perPixelPhongReflectionModelWithNormalIndexesvecP
             y=stof(yS);
             z=stof(zS);
             vnArr.push_back(vec3({x,y,z}));
-            cout<<x<<","<<y<<","<<z<<endl;
+            // cout<<x<<","<<y<<","<<z<<endl;
         }
         else if(line[0]=='v' && line[1]=='t'){
             int i=4;
@@ -1399,7 +1428,7 @@ ModelV2 TriangleRasterization::perPixelPhongReflectionModelWithNormalIndexesvecP
             y=stof(yS);
             z=stof(zS);
             vtArr.push_back(vec3({x,y,z}));
-            cout<<x<<","<<y<<","<<z<<endl;
+            // cout<<x<<","<<y<<","<<z<<endl;
         }
     }
     return {vertices,vnArr,vtArr,triangleInfo};
