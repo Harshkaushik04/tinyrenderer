@@ -1,5 +1,6 @@
 #include<bits/stdc++.h>
 #include "triangle_rasterization_helper.h"
+#include<omp.h>
 using namespace std;
 
 const float epsilon=1e-5f;
@@ -676,12 +677,10 @@ void TriangleRasterization::ambient_occlusion_display_triangle_rasterization(Vec
     if(abs(totalSignedArea)<epsilon) return;
     for(int x=x_min;x<=x_max;x++){
         if(x<=-0.5 || x>=width-0.5){
-            // cout<<"hello:"<<x<<endl;
             continue;
         }
         for(int y=y_min;y<=y_max;y++){
             if(y<=-0.5 || y>=height-0.5){
-                // cout<<"hello1:"<<x<<","<<y<<endl;
                 continue;
             }
             VecTriangle3d pbc{vec3({(float)x,(float)y,0}),p2,p3};
@@ -695,14 +694,11 @@ void TriangleRasterization::ambient_occlusion_display_triangle_rasterization(Vec
             vec3 normal=normals.normal1*alphaPointTriangle+normals.normal2*betaPointTriangle+normals.normal3*gammaPointTriangle;
             if(normal.modulus()!=0) normal=normal/normal.modulus();
             else normal=vec3({0,0,0});
-            // TGAColor initialColor=colorsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            // TGAColor specularsClr=specularsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
             TGAColor normalTangentSpaceClr=normalsTangentSpaceImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
             vec3 normalTangentSpaceNonUnit=vec3({(float)normalTangentSpaceClr.bgra[2],(float)normalTangentSpaceClr.bgra[1],(float)normalTangentSpaceClr.bgra[0]})*2/255-1;
             vec3 normalTangentSpace;
             if(normalTangentSpaceNonUnit.modulus()!=0) normalTangentSpace=normalTangentSpaceNonUnit/normalTangentSpaceNonUnit.modulus();
             else normalTangentSpace=vec3({0,0,0});
-            // float specularTerm=(float)specularsClr.bgra[0]/255;
             vec3 B=vec3({TB[0][1],TB[1][1],TB[2][1]});
             if(B.modulus()!=0) B=B/B.modulus();
             else B=vec3({0,0,0});
@@ -721,14 +717,7 @@ void TriangleRasterization::ambient_occlusion_display_triangle_rasterization(Vec
                     vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
                     vec4 pointIntermediate1=cameraToGlobalMatrix*vec4({(float)x,(float)y,(float)z,1});
                     vec3 pointIntermediateActual=vec3({pointIntermediate1[0]/pointIntermediate1[3],pointIntermediate1[1]/pointIntermediate1[3],pointIntermediate1[2]/pointIntermediate1[3]});
-                    // vec4 pointIntermediate2=vec4({pointIntermediateActual[0],pointIntermediateActual[1],pointIntermediateActual[2],1});
-                    // vec4 pointPenultimate=globalToLightMatrix*pointIntermediate2;
-                    // vec3 pointFinal=vec3({pointPenultimate[0]/pointPenultimate[3],pointPenultimate[1]/pointPenultimate[3],pointPenultimate[2]/pointPenultimate[3]});
-                    // float xFinal=pointFinal[0];
-                    // float yFinal=pointFinal[1];
-                    // float zFinal=pointFinal[2];
                     float shadow=occulusions[x][y];
-                    // float illumination=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,shadow,lightSourceVec,camera,actualNormal,pixelPoint,specularTerm);
                     TGAColor color={(uint8_t)(shadow*255),(uint8_t)(shadow*255),(uint8_t)(shadow*255),255};
                     z_buffer[round(x)][round(y)]=z;
                     framebuffer.set(x,y,color);
@@ -765,12 +754,10 @@ void TriangleRasterization::ambient_occlusion_with_normals_triangle_rasterizatio
     if(abs(totalSignedArea)<epsilon) return;
     for(int x=x_min;x<=x_max;x++){
         if(x<=-0.5 || x>=width-0.5){
-            // cout<<"hello:"<<x<<endl;
             continue;
         }
         for(int y=y_min;y<=y_max;y++){
             if(y<=-0.5 || y>=height-0.5){
-                // cout<<"hello1:"<<x<<","<<y<<endl;
                 continue;
             }
             VecTriangle3d pbc{vec3({(float)x,(float)y,0}),p2,p3};
@@ -781,49 +768,24 @@ void TriangleRasterization::ambient_occlusion_with_normals_triangle_rasterizatio
             float gammaPointTriangle=signedArea(pab)/totalSignedArea;
             float z=alphaPointTriangle*z1+betaPointTriangle*z2+gammaPointTriangle*z3;
             vec3 textureCoOrdinates=tp1*alphaPointTriangle+tp2*betaPointTriangle+tp3*gammaPointTriangle;
-            // vec3 normal=normals.normal1*alphaPointTriangle+normals.normal2*betaPointTriangle+normals.normal3*gammaPointTriangle;
-            // if(normal.modulus()!=0) normal=normal/normal.modulus();
-            // else normal=vec3({0,0,0});
-            // TGAColor initialColor=colorsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
             TGAColor specularsClr=specularImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            // TGAColor normalTangentSpaceClr=normalsTangentSpaceImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            // vec3 normalTangentSpaceNonUnit=vec3({(float)normalTangentSpaceClr.bgra[2],(float)normalTangentSpaceClr.bgra[1],(float)normalTangentSpaceClr.bgra[0]})*2/255-1;
-            // vec3 normalTangentSpace;
-            // if(normalTangentSpaceNonUnit.modulus()!=0) normalTangentSpace=normalTangentSpaceNonUnit/normalTangentSpaceNonUnit.modulus();
-            // else normalTangentSpace=vec3({0,0,0});
             float specularTerm=(float)specularsClr.bgra[0]/255;
-            // vec3 B=vec3({TB[0][1],TB[1][1],TB[2][1]});
-            // if(B.modulus()!=0) B=B/B.modulus();
-            // else B=vec3({0,0,0});
-            // B=B-normal*(B.dotProduct(normal));
-            // if(B.modulus()!=0) B=B/B.modulus();
-            // else B=vec3({0,0,0});
-            // vec3 T=B.vectorProduct(normal);
-            // if(T.modulus()!=0) T=T/T.modulus();
-            // else T=vec3({0,0,0});
-            // mat<3,3> TBN=mat<3,3>({{T[0],B[0],normal[0]},{T[1],B[1],normal[1]},{T[2],B[2],normal[2]}});
             if(z_buffer[x][y]<z){
                 if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)>=0 && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)>=0 && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)>=0){
                     vec3 actualNormal=actualNormals[x][y];
-                    // if(isUdeterminantZero) actualNormal=normal;
-                    // else actualNormal=TBN*normalTangentSpace;
                     vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
                     vec4 pointIntermediate1=cameraToGlobalMatrix*vec4({(float)x,(float)y,(float)z,1});
                     vec3 pointIntermediateActual=vec3({pointIntermediate1[0]/pointIntermediate1[3],pointIntermediate1[1]/pointIntermediate1[3],pointIntermediate1[2]/pointIntermediate1[3]});
-                    // vec4 pointIntermediate2=vec4({pointIntermediateActual[0],pointIntermediateActual[1],pointIntermediateActual[2],1});
-                    // vec4 pointPenultimate=globalToLightMatrix*pointIntermediate2;
-                    // vec3 pointFinal=vec3({pointPenultimate[0]/pointPenultimate[3],pointPenultimate[1]/pointPenultimate[3],pointPenultimate[2]/pointPenultimate[3]});
-                    // float xFinal=pointFinal[0];
-                    // float yFinal=pointFinal[1];
-                    // float zFinal=pointFinal[2];
                     float illumination=0;
+                    #pragma omp parallel for
                     for(int i=0;i<lightSourceLocations.size();i++){
                         vec3 lightSourceLocation1=lightSourceLocations[i];
                         float shadow=occulusions[x][y][i];
+                        #pragma omp atomic
                         illumination+=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,shadow,lightSourceLocation1,camera,actualNormal,pixelPoint,specularTerm);
                     }
                     illumination=illumination/(float)lightSourceLocations.size();
-                    // illumination=clamp(illumination*2,0.0f,1.0f);
+                    illumination=clamp(illumination*4,0.0f,1.0f);
                     TGAColor color={(uint8_t)(illumination*255),(uint8_t)(illumination*255),(uint8_t)(illumination*255),255};
                     z_buffer[round(x)][round(y)]=z;
                     framebuffer.set(x,y,color);
@@ -839,8 +801,6 @@ void TriangleRasterization::SSAO_triangle_rasterization(VecTriangle3d& triangle,
     PhongReflectionModel::PhongReflectionModelParams& reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle
     ,TGAImage& specularImg,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<float>>& occulusions,
     vector<vector<vec3>>& actualNormals){
-    float alpha=reflectionParams.alpha;
-    float beta=reflectionParams.beta;
     vec3 lightSourceVec=reflectionParams.lightSourceVec;
     vec3 camera=reflectionParams.camera;
     vec3 p1=triangle.p1;
@@ -861,12 +821,10 @@ void TriangleRasterization::SSAO_triangle_rasterization(VecTriangle3d& triangle,
     if(abs(totalSignedArea)<epsilon) return;
     for(int x=x_min;x<=x_max;x++){
         if(x<=-0.5 || x>=width-0.5){
-            // cout<<"hello:"<<x<<endl;
             continue;
         }
         for(int y=y_min;y<=y_max;y++){
             if(y<=-0.5 || y>=height-0.5){
-                // cout<<"hello1:"<<x<<","<<y<<endl;
                 continue;
             }
             VecTriangle3d pbc{vec3({(float)x,(float)y,0}),p2,p3};
@@ -877,45 +835,13 @@ void TriangleRasterization::SSAO_triangle_rasterization(VecTriangle3d& triangle,
             float gammaPointTriangle=signedArea(pab)/totalSignedArea;
             float z=alphaPointTriangle*z1+betaPointTriangle*z2+gammaPointTriangle*z3;
             vec3 textureCoOrdinates=tp1*alphaPointTriangle+tp2*betaPointTriangle+tp3*gammaPointTriangle;
-            // vec3 normal=normals.normal1*alphaPointTriangle+normals.normal2*betaPointTriangle+normals.normal3*gammaPointTriangle;
-            // if(normal.modulus()!=0) normal=normal/normal.modulus();
-            // else normal=vec3({0,0,0});
-            // TGAColor initialColor=colorsImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            TGAColor specularsClr=specularImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            // TGAColor normalTangentSpaceClr=normalsTangentSpaceImg.get((int)textureCoOrdinates[0],(int)textureCoOrdinates[1]);
-            // vec3 normalTangentSpaceNonUnit=vec3({(float)normalTangentSpaceClr.bgra[2],(float)normalTangentSpaceClr.bgra[1],(float)normalTangentSpaceClr.bgra[0]})*2/255-1;
-            // vec3 normalTangentSpace;
-            // if(normalTangentSpaceNonUnit.modulus()!=0) normalTangentSpace=normalTangentSpaceNonUnit/normalTangentSpaceNonUnit.modulus();
-            // else normalTangentSpace=vec3({0,0,0});
-            float specularTerm=(float)specularsClr.bgra[0]/255;
-            // vec3 B=vec3({TB[0][1],TB[1][1],TB[2][1]});
-            // if(B.modulus()!=0) B=B/B.modulus();
-            // else B=vec3({0,0,0});
-            // B=B-normal*(B.dotProduct(normal));
-            // if(B.modulus()!=0) B=B/B.modulus();
-            // else B=vec3({0,0,0});
-            // vec3 T=B.vectorProduct(normal);
-            // if(T.modulus()!=0) T=T/T.modulus();
-            // else T=vec3({0,0,0});
-            // mat<3,3> TBN=mat<3,3>({{T[0],B[0],normal[0]},{T[1],B[1],normal[1]},{T[2],B[2],normal[2]}});
             if(z_buffer[x][y]<z){
                 if(l1(p3[0],p3[1],triangle2d)*l1(x,y,triangle2d)>=0 && l2(p1[0],p1[1],triangle2d)*l2(x,y,triangle2d)>=0 && l3(p2[0],p2[1],triangle2d)*l3(x,y,triangle2d)>=0){
                     vec3 actualNormal=actualNormals[x][y];
-                    // if(isUdeterminantZero) actualNormal=normal;
-                    // else actualNormal=TBN*normalTangentSpace;
                     vec3 pixelPoint=initialTriangle.p1*alphaPointTriangle+initialTriangle.p2*betaPointTriangle+initialTriangle.p3*gammaPointTriangle;
                     vec4 pointIntermediate1=cameraToGlobalMatrix*vec4({(float)x,(float)y,(float)z,1});
                     vec3 pointIntermediateActual=vec3({pointIntermediate1[0]/pointIntermediate1[3],pointIntermediate1[1]/pointIntermediate1[3],pointIntermediate1[2]/pointIntermediate1[3]});
-                    // vec4 pointIntermediate2=vec4({pointIntermediateActual[0],pointIntermediateActual[1],pointIntermediateActual[2],1});
-                    // vec4 pointPenultimate=globalToLightMatrix*pointIntermediate2;
-                    // vec3 pointFinal=vec3({pointPenultimate[0]/pointPenultimate[3],pointPenultimate[1]/pointPenultimate[3],pointPenultimate[2]/pointPenultimate[3]});
-                    // float xFinal=pointFinal[0];
-                    // float yFinal=pointFinal[1];
-                    // float zFinal=pointFinal[2];
-                    // float illumination=0;
                     float shadow=occulusions[x][y];
-                    // illumination+=PhongReflectionModel::perPixelPhongReflectionCalculator(alpha,beta,shadow,lightSourceLocation1,camera,actualNormal,pixelPoint,specularTerm);
-                    // illumination=clamp(illumination*2,0.0f,1.0f);
                     TGAColor color={(uint8_t)(shadow*255),(uint8_t)(shadow*255),(uint8_t)(shadow*255),255};
                     z_buffer[round(x)][round(y)]=z;
                     framebuffer.set(x,y,color);
