@@ -33,7 +33,7 @@ namespace Constants{
     // string colors_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_diffuse.tga";
     // string speculars_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_spec.tga";
     // string tangent_space_normals_file="/home/harsh/cube/tinyrenderer/obj/african_head/african_head_nm_tangent.tga";
-    string NAME="vec_zbuffer_diablo_phong_reflection_ambient_occlusion_100_full_sphere_with_normals";
+    string NAME="vec_zbuffer_diablo_phong_reflection_ambient_occlusion_100_full_sphere_with_normals_2_intensity";
     string file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose.obj";
     string normals_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_nm.tga";
     string colors_file="/home/harsh/cube/tinyrenderer/obj/diablo3_pose/diablo3_pose_diffuse.tga";
@@ -95,7 +95,7 @@ int main(){
     specularsImg.read_tga_file(Constants::speculars_file);
     normalsTangentSpaceImg.read_tga_file(Constants::tangent_space_normals_file);
     // float z_maxi=LONG_MIN;
-    // float z_mini=MAXFLOAT;
+    // float z_mini=MAXFLOAT;such as clangd for C++, Pylance for Python, or tsserver for TypeScript), you can resolve most freezes, missin
     // breakpoint();
     const float INF=1e6;
     // TGAImage lightZBufferImg(Constants::WIDTH,Constants::HEIGHT,4);
@@ -287,14 +287,14 @@ int main(){
                     float betaPointTriangle=TriangleRasterization::signedArea(pca)/totalSignedArea;
                     float gammaPointTriangle=TriangleRasterization::signedArea(pab)/totalSignedArea;
                     float z=alphaPointTriangle*p1[2]+betaPointTriangle*p2[2]+gammaPointTriangle*p3[2];
-                    float lightX=alphaPointTriangle*lightp1[0]+betaPointTriangle*lightp2[0]+gammaPointTriangle*lightp3[0];
-                    float lightY=alphaPointTriangle*lightp1[1]+betaPointTriangle*lightp2[1]+gammaPointTriangle*lightp3[1];
-                    float lightZ=alphaPointTriangle*lightp1[2]+betaPointTriangle*lightp2[2]+gammaPointTriangle*lightp3[2];
                     // float nonScaledX=alphaPointTriangle*nonScaledp1[0]+betaPointTriangle*nonScaledp2[0]+gammaPointTriangle*nonScaledp3[0];
                     // float nonScaledY=alphaPointTriangle*nonScaledp1[1]+betaPointTriangle*nonScaledp2[1]+gammaPointTriangle*nonScaledp3[1];
                     // float effectiveNonScaledX=(nonScaledX+1)*Constants::WIDTH/2;
                     // float effectiveNonScaledY=(nonScaledY+1)*Constants::HEIGHT/2;
                     if(z>=z_buffer[x][y]){
+                        float lightX=alphaPointTriangle*lightp1[0]+betaPointTriangle*lightp2[0]+gammaPointTriangle*lightp3[0];
+                        float lightY=alphaPointTriangle*lightp1[1]+betaPointTriangle*lightp2[1]+gammaPointTriangle*lightp3[1];
+                        float lightZ=alphaPointTriangle*lightp1[2]+betaPointTriangle*lightp2[2]+gammaPointTriangle*lightp3[2];
                         if(TriangleRasterization::l1(p3[0],p3[1],triangle2d)*TriangleRasterization::l1(x,y,triangle2d)>=0 && TriangleRasterization::l2(p1[0],p1[1],triangle2d)*TriangleRasterization::l2(x,y,triangle2d)>=0 && TriangleRasterization::l3(p2[0],p2[1],triangle2d)*TriangleRasterization::l3(x,y,triangle2d)>=0){
                             if(lightZ+Constants::shadowZBufferBias>=lightZBuffer[lightX][lightY]){
                                 occlusions[x][y][i]=1;

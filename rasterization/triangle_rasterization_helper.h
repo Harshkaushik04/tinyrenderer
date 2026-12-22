@@ -59,9 +59,9 @@ struct TextureCoOrdinatesTraingle{
 };
 
 namespace TriangleRasterization{
-    float l1(float x,float y,Triangle triangle);
-    float l2(float x,float y,Triangle triangle);
-    float l3(float x,float y,Triangle triangle);
+    float l1(float x,float y,Triangle& triangle);
+    float l2(float x,float y,Triangle& triangle);
+    float l3(float x,float y,Triangle& triangle);
     void triangle_rasterization(Triangle triangle,TGAColor color,TGAImage& framebuffer);
     void improved_triangle_rasterization(Triangle triangle,TGAColor color,TGAImage& framebuffer);
     void z_buffer_triangle_rasterization(Triangle3d triangle,TGAColor color,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer);
@@ -76,8 +76,9 @@ namespace TriangleRasterization{
     void per_pixel_phong_reflection_model_tangent_space_shadow_mapping_vec_z_buffer_triangle_rasterization(VecTriangle3d& triangle,VecTriangle3d& initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle,TGAImage& colorsImg,TGAImage& specularsImg,TGAImage& normalsTangentSpaceImg,mat<3,2> TB,bool isUdeterminantZero,Normals& normals,std::vector<std::vector<float>>& lightZBuffer,float shadowZBufferBias,mat<4,4>& cameraToGlobalMatrix,mat<4,4>& globalToLightMatrix);
     void ambient_occlusion_display_triangle_rasterization(VecTriangle3d& triangle,VecTriangle3d& initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle,TGAImage& normalsTangentSpaceImg,mat<3,2> TB,bool isUdeterminantZero,Normals& normals,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<float>>& occulusions);
     void ambient_occlusion_with_normals_triangle_rasterization(VecTriangle3d& triangle,VecTriangle3d& initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams& reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle,TGAImage& specularImg,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<std::vector<float>>>& occulusions,std::vector<std::vector<vec3>>& actualNormals,std::vector<vec3>& lightSourceLocations);
-    bool isSignedAreaPositive(Triangle triangle);
-    float signedArea(Triangle triangle);
+    void SSAO_triangle_rasterization(VecTriangle3d& triangle,VecTriangle3d& initialTriangle,std::vector<std::vector<float>>& z_buffer,TGAImage& framebuffer,int width,int height,PhongReflectionModel::PhongReflectionModelParams& reflectionParams,TextureCoOrdinatesTraingle& textureCoOrdinatesTraingle,TGAImage& specularImg,mat<4,4>& cameraToGlobalMatrix,std::vector<std::vector<float>>& occulusions,std::vector<std::vector<vec3>>& actualNormals);
+    bool isSignedAreaPositive(Triangle& triangle);
+    float signedArea(Triangle& triangle);
     float signedArea(VecTriangle3d& triangle);
     std::pair<std::vector<point3d>,std::vector<TriangleVertexIndexes>> parseObjFile(std::string filename,float width,float height);
     std::pair<std::vector<vec3>,std::vector<TriangleVertexIndexes>> vecParseObjFile(std::string filename,float width,float height);
